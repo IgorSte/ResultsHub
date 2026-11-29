@@ -3,7 +3,7 @@
 }
 
 body {
-    background-color: #ededed !important;
+    background-color: #dddddd !important;
     width: 98%;
 }
 
@@ -44,6 +44,11 @@ body {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     letter-spacing: -0.02em;
+}
+
+.navigation-right-block {
+    display: flex;
+    margin-left: auto;
 }
 
 .menu-section-active {
@@ -257,6 +262,10 @@ body {
 .table-modern th:nth-child(7) { width: 120px; }  /* Actions */
 .table-modern td:nth-child(7) { padding: 0px 0px !important; }  /* Actions */
 
+/* Executors table in the machine modal has 9 columns - reset the Actions rules above */
+.table-executors th:nth-child(7) { width: auto; }
+.table-executors td:nth-child(7) { padding: 1rem !important; }
+
 .table-modern thead th {
     background: transparent;
     color: #64748b;
@@ -281,7 +290,7 @@ body {
 }
 
 .table-modern td {
-    padding: 1rem;
+    padding: 0.5rem;
     border: none;
     vertical-align: middle;
 }
@@ -840,10 +849,37 @@ body {
     font-size: 1rem;
 }
 
+.main-container {
+    max-width: 2000px !important;
+}
+
+.data-column {
+    width: 10%;
+    min-width: 120px;
+}
+
 .comments-column {
-    min-width: clamp(15rem, 20vw, 30rem);
+    min-width: clamp(15rem, 20vw, 40rem);
 }
 
 .buttons-column {
     width: 120px;
+}
+
+.modal-dialog.modal-custom-90 {
+  width: 90%; /* Or use max-width: 90vw; */
+  max-width: 90vw; /* Overrides Bootstrap's default max-width */
+}
+
+.modal.fade.show {
+    backdrop-filter: blur(3px);
+}
+
+.progress-tr {
+    background: none !important;
+}
+
+.comment-block * {
+    margin: 0;
+    padding: 0;
 }

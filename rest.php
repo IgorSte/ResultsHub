@@ -12,6 +12,18 @@
     elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'chart') {
         $response = rest_chart_get();
     }
+    elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'executors') {
+        $response = rest_executors_get();
+    }
+    elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'notifications') {
+        $response = rest_notifications_get();
+    }
+    elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'notification') {
+        $response = rest_notification_get_html();
+        header("Content-Type: text/html; charset=UTF-8");
+        echo $response;
+        exit;
+    }
     elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'result') {
         $response = rest_result_get_html();
         header("Content-Type: text/html; charset=UTF-8");
@@ -156,6 +168,51 @@
     }
 
 
+    function rest_executors_get()
+    {
+        global $request;
+
+        $machine_id = $request[1];
+        $html_data = render_machine_executors($machine_id);
+
+        $response = [
+            'success' => true,
+            'data' => $html_data
+        ];
+
+        return $response;
+    }
+
+
+    function rest_notifications_get()
+    {
+        global $request;
+
+        $board_id = $request[1];
+        $html_data = render_notificaions_list();
+
+        $response = [
+            'success' => true,
+            'data' => $html_data
+        ];
+
+        return $response;
+    }
+
+
+    function rest_notification_get_html()
+    {
+        global $request;
+        global $db;
+
+        $notificaion_id = $request[1];
+        $result = $db->get_one('SELECT data from notifications where id = $1', [$notificaion_id]);
+
+        if ($result['data']) return $result['data'];
+        else return 'Empty';
+    }
+
+
     function rest_board_update_get()
     {
         global $db;
@@ -246,7 +303,7 @@
             [$set_commandline, $set_json, $machine_json]);
         
         if ($new_id > 0) {
-            $result = $db->query("UPDATE runs set executor_id = $new_id, update_time = now() where id = $run_id");
+            $result = $db->query("UPDATE runs set executor_id = $new_id where id = $run_id");
             $run = $db->get_one("SELECT * from runs where id = $1", [$run_id]);
             list($data_html, $stats) = render_run($run);
 
@@ -333,15 +390,25 @@
     {
         global $request;
         global $db;
+        global $db_results;
 
         $id = $request[1];
         $response = '';
 
-        $executor_data = $db->get_one("SELECT log_file_path from executors where id = $1", [$id]);
+        $executor_data = $db->get_one("SELECT log_file_path, execution_log, result_id from executors where id = $1", [$id]);
 
-        $log_file_path = 'background/'.$executor_data['log_file_path'];
-        if (file_exists($log_file_path)) {
-            $response = file_get_contents($log_file_path);
+        if ($executor_data['result_id']) {
+            $result_data = $db_results->get_one("SELECT execution_log from results where id = $1", [$executor_data['result_id']]);
+            $response = $result_data['execution_log'];
+        }
+        elseif ($executor_data['execution_log']) {
+            $response = $executor_data['execution_log'];
+        }
+        else {
+            $log_file_path = 'background/'.$executor_data['log_file_path'];
+            if ($executor_data['log_file_path'] && file_exists($log_file_path)) {
+                $response = file_get_contents($log_file_path);
+            }
         }
 
         return $response;
@@ -466,12 +533,31 @@
         $name = $payload['name'];
         $comment = $payload['comment'];
         $project_id = $payload['project_id'];
+        $notifier_enabled = $payload['notifier_enabled'];
+        $notifier_id = $payload['notifier_id'];
+        $notifier_threshold = $payload['notifier_threshold'];
+        $notifier_title = $payload['notifier_title'];
+        $notifier_destination = $payload['notifier_destination'];
 
         $result = $db->query("UPDATE boards set
             name = $1,
             comment = $2,
-            project_id = $project_id
-        where id = $id", [$name, $comment]);
+            project_id = $3,
+            notifier_enabled = $4,
+            notifier_id = $5,
+            notifier_threshold = $6,
+            notifier_title = $7,
+            notifier_destination = $8
+        where id = $id", [
+            $name,
+            $comment,
+            $project_id,
+            $notifier_enabled ? 't' : 'f',
+            $notifier_id,
+            $notifier_threshold,
+            $notifier_title,
+            $notifier_destination
+        ]);
 
         if ($result > 0) {
             // $data_html = render_board($id);
@@ -491,6 +577,7 @@
         return $response;
     }
 
+
     function rest_board_post()
     {
         global $request;
@@ -501,9 +588,16 @@
         $name = $payload['name'];
         $comment = $payload['comment'];
         $project_id = $payload['project_id'];
+        $notifier_enabled = $payload['notifier_enabled'];
+        $notifier_id = $payload['notifier_id'];
+        $notifier_threshold = $payload['notifier_threshold'];
+        $notifier_title = $payload['notifier_title'];
+        $notifier_destination = $payload['notifier_destination'];
 
-        $new_id = $db->insert("INSERT into boards (name, comment, project_id) values ($1, $2, $project_id)", 
-            [$name, $comment]);
+        $new_id = $db->insert("INSERT into boards 
+            (name, comment, project_id, notifier_enabled, notifier_id, notifier_threshold, notifier_title, notifier_destination) 
+            values ($1, $2, $3, $4, $5, $6, $7, $8)",
+            [$name, $comment, $project_id, $notifier_enabled ? 't' : 'f', $notifier_id, $notifier_threshold, $notifier_title, $notifier_destination]);
 
         if ($new_id > 0) {
             $response = [
@@ -943,6 +1037,8 @@
             $executor_machine_id = 0;
         }
 
+        $current_run = $db->get_one("SELECT r.section_id, s.board_id from runs as r, sections as s where r.id = $1 and r.section_id = s.id", [$id]);
+
         $result = $db->query("UPDATE runs set
             name = $1,
             comment = $2,
@@ -955,17 +1051,20 @@
             scout_set_filter = $5,
             executor_set_id = $executor_set_id,
             executor_machine_id = $executor_machine_id,
-            manual_parser_id = $manual_parser_id,
-            update_time = now()
-        where id = $id", [$name, $comment, $tags, $test_filter, $scout_set_filter]);
+            manual_parser_id = $manual_parser_id
+        where id = $6", [$name, $comment, $tags, $test_filter, $scout_set_filter, $id]);
 
         if ($result > 0) {
             $run = $db->get_one("SELECT * from runs where id = $1", [$id]);
             list($data_html, $stats) = render_run($run);
 
+            $data_board_html = '';
+            if ($current_run['section_id'] != $section_id) $data_board_html = render_board($current_run['board_id']);
+
             $response = [
                 'success' => true,
-                'data' => $data_html
+                'data' => $data_html,
+                'data_board' => $data_board_html
             ];
         }
         else {
@@ -1075,7 +1174,6 @@
             header("Location: {$result['full_url']}", true, 302);
             exit;
         }
-
     }
 
     function rest_order_patch()

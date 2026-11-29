@@ -40,11 +40,11 @@ class AllureLocal:
         tests_failed = 0
 
         tests_data = []
-        for suite in allure_data['children'][0]['children']:
+        for suite in allure_data['children']:
             for test in suite['children']:
                 test_data = dict()
 
-                test_data['identifier'] = suite['name'] + test['name']
+                test_data['identifier'] = suite['name'] + '_' + test['name']
                 test_data['name'] = test['name']
                 test_data['description'] = test.get('description', '')
                 test_data['script_path'] = ''

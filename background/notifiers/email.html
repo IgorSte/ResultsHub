@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+        <html>
+        <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"></head>
+        <body style="margin:0;padding:0;background-color:#f2f4f8;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f2f4f8;padding:24px 0;">
+            <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background-color:#ffffff;border-radius:12px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;">
+
+                <tr>
+                    <td style="background-color:#101828;padding:20px 32px;">
+                    <span style="color:#ffffff;font-size:18px;font-weight:bold;">ResultsHub</span>
+                    <span style="color:#98a2b3;font-size:13px;float:right;padding-top:3px;">Notification</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="background-color:{passrate_color_back};border-bottom:1px solid silver;padding:16px 32px;">
+                    <span style="color:{passrate_color_front};font-size:14px;font-weight:bold;">&#9888;&nbsp; Pass rate {passrate}% is below or equal to the threshold of {threshold}%</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="padding:24px 32px 0 32px;">
+                    <div style="font-size:20px;font-weight:bold;color:#101828;">{run_name}</div>
+                    <div style="font-size:13px;color:#667085;padding-top:4px;"><a href="http://{external_ip}/?board_id={board_id}">{board_name}</a> / {board_section_name} <br> {results_data_name} &middot; {start_time} &middot; Duration {duration}</div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td align="center" style="padding:24px 32px 8px 32px;">
+                    <div style="font-size:48px;font-weight:bold;color:{passrate_color_front};line-height:1;">{passrate}%</div>
+                    <div style="font-size:13px;color:#667085;padding-top:6px;">pass rate &middot; threshold {threshold}%</div>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="padding:8px 32px 16px 32px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f2f4f7;border-radius:6px;">
+                        <tr>
+                        <td width="{passrate_width}%" style="background-color:{passrate_color_front};height:8px;border-radius:6px;font-size:0;line-height:0;">&nbsp;</td>
+                        <td style="height:8px;font-size:0;line-height:0;">&nbsp;</td>
+                        </tr>
+                    </table>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td style="padding:0 32px 24px 32px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #eaecf0;border-radius:8px;">
+                        <tr>
+                        <td width="25%" align="center" style="padding:12px 0;border-right:1px solid #eaecf0;">
+                            <div style="font-size:20px;font-weight:bold;color:#101828;">{tests_total}</div>
+                            <div style="font-size:11px;color:#667085;">TOTAL</div>
+                        </td>
+                        <td width="25%" align="center" style="padding:12px 0;border-right:1px solid #eaecf0;">
+                            <div style="font-size:20px;font-weight:bold;color:#12b76a;">{tests_passed}</div>
+                            <div style="font-size:11px;color:#667085;">PASSED</div>
+                        </td>
+                        <td width="25%" align="center" style="padding:12px 0;border-right:1px solid #eaecf0;">
+                            <div style="font-size:20px;font-weight:bold;color:#d92d20;">{tests_failed}</div>
+                            <div style="font-size:11px;color:#667085;">FAILED</div>
+                        </td>
+                        <td width="25%" align="center" style="padding:12px 0;">
+                            <div style="font-size:20px;font-weight:bold;color:#f79009;">{tests_skipped}</div>
+                            <div style="font-size:11px;color:#667085;">SKIPPED</div>
+                        </td>
+                        </tr>
+                    </table>
+                    </td>
+                </tr>
+        {failed_section}
+        {report_button}
+                <tr>
+                    <td style="background-color:#f9fafb;border-top:1px solid #eaecf0;padding:16px 32px;">
+                    <span style="font-size:12px;color:#98a2b3;">Sent by ResultsHub because the pass rate {passrate}% is equal or below the threshold of {threshold}%.</span>
+                    </td>
+                </tr>
+
+                </table>
+            </td>
+            </tr>
+        </table>
+        </body>
+        </html>
