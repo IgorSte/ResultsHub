@@ -1,7 +1,15 @@
 <?php
-    if (isset($_GET['board_id'])) $board_id = $_GET['board_id'];
-    else $board_id = 1;
-    $board = $db->get_one('SELECT b.*, p.name as project_name from boards as b left join projects as p on b.project_id = p.id where b.id = $1', [$board_id]);
+    if ($board_id) {
+        $board = $db->get_one('SELECT b.*, p.name as project_name from boards as b left join projects as p on b.project_id = p.id where b.id = $1', [$board_id]);
+        
+        if (!$board) {
+            echo 'Board ID is wrong';
+            exit;
+        }
+    } else {
+        echo 'Board ID is wrong';
+        exit;
+    }
 ?>
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -13,6 +21,7 @@
     </div>
     <div class="d-flex gap-2">
         <button class="btn btn-light rounded-pill px-4 py-2 border-0 shadow-sm text-primary" style="background: white;"
+            title="Edit new section to the board"
             data-bs-toggle="modal" 
             data-bs-target="#sectionEditModal"
             data-section-id="-1"
@@ -24,15 +33,22 @@
             <i class="bi bi-plus-square-dotted me-2"></i>Section
         </button>
         <button class="btn btn-light rounded-pill px-4 py-2 border-0 shadow-sm text-primary" style="background: white;"
+            title="Edit the board"
             data-bs-toggle="modal" 
             data-bs-target="#boardEditModal"
             data-board-id="<?= $board['id'] ?>"
-            data-board-name="<?= $board['name'] ?>"
+            data-board-name="<?= escape_string($board['name']) ?>"
             data-board-icon="<?= $board['icon'] ?>"
             data-board-is_archived="<?= $board['is_archived'] ?>"
             data-board-comment="<?= escape_string($board['comment']) ?>"
-            data-board-project_id="<?= $board['project_id'] ?>">
+            data-board-project_id="<?= $board['project_id'] ?>"
+            data-board-notifier_enabled="<?= $board['notifier_enabled'] ?>"
+            data-board-notifier_id="<?= $board['notifier_id'] ?>"
+            data-board-notifier_threshold="<?= $board['notifier_threshold'] ?>"
+            data-board-notifier_title="<?= escape_string($board['notifier_title']) ?>"
+            data-board-notifier_destination="<?= escape_string($board['notifier_destination']) ?>">
             <i class="bi bi-pencil me-2"></i>Board
+            <?php if ($board['notifier_enabled'] == 't') echo '<i class="bi bi-bell-fill"></i>'; ?>
         </button>
     </div>
 </div>

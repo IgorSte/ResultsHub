@@ -99,12 +99,17 @@
                                         data-board-icon="grid-1x2"
                                         data-board-is_archived="0"
                                         data-board-comment=""
-                                        data-board-project_id="<?= $data['project']['id']; ?>">
+                                        data-board-project_id="<?= $data['project']['id']; ?>"
+                                        data-board-notifier_enabled="f"
+                                        data-board-notifier_id="0"
+                                        data-board-notifier_threshold=""
+                                        data-board-notifier_title=""
+                                        data-board-notifier_destination="">
                                         <i class="bi-plus-square-dotted"></i>Create Board
                                     </button>
                                 </li>
                             <?php
-                            
+
                             echo '</ul>
                         </li>';
                 }
@@ -145,10 +150,24 @@
             <span class="badge bg-primary bg-opacity-10 text-primary ms-2"><?= $sets['count'] ?></span>
         </a>
     </div>
-    
-    <!-- AUTH -->
-    <a href="#" class="edit-button" onclick="alert('Not implemented yet')">
-        <i class="bi bi-person"></i>
-        Login
-    </a>
+
+    <div class="navigation-right-block">
+        <!-- Notifications list -->
+        <button type="button" class="edit-button"
+            title="View notificaions"
+            data-bs-toggle="modal" 
+            data-board-id="<?= $current_board_id ?>" 
+            data-bs-toggle="modal" 
+            data-bs-target="#notificationsModal">
+            <i class="bi bi-bell"></i>
+        </button>
+        
+        <div style="width: 10px" ></div>
+
+        <!-- AUTH -->
+        <a href="#" class="edit-button" onclick="alert('Not implemented yet')">
+            <i class="bi bi-person"></i>
+            Login
+        </a>
+    </div>
 </nav>

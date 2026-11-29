@@ -1,0 +1,240 @@
+[2026-03-22 21:14:30] [INFO] Starting new iteration
+[2026-03-22 21:14:30] [INFO] Starting new iteration[2026-09-23 21:16:53] [DEBUG] Starting new iteration
+[2026-09-23 21:16:53] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:17:38] [DEBUG] Starting new iteration
+[2026-09-23 21:17:38] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:18:27] [DEBUG] Starting new iteration
+[2026-09-23 21:18:27] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:30:01] [DEBUG] Starting new iteration
+[2026-09-23 21:30:01] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:30:11] [DEBUG] Starting new iteration
+[2026-09-23 21:30:11] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:30:12] [WARNING] Not able to execute GET requst for https://allure.dev.adsw.io/api/launch?page=1&size=25&projectId=105&preview=true&sort=createdDate%2Cdesc
+[2026-09-23 21:32:11] [DEBUG] Starting new iteration
+[2026-09-23 21:32:11] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:32:11] [WARNING] GET requst returned code 401 for https://allure.dev.adsw.io/api/launch?page=1&size=25&projectId=105&preview=true&sort=createdDate%2Cdesc
+[2026-09-23 21:51:09] [DEBUG] Starting new iteration
+[2026-09-23 21:51:09] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:51:33] [DEBUG] Starting new iteration
+[2026-09-23 21:51:33] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:51:50] [DEBUG] Starting new iteration
+[2026-09-23 21:51:50] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:52:05] [DEBUG] Starting new iteration
+[2026-09-23 21:52:05] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:56:17] [DEBUG] Starting new iteration
+[2026-09-23 21:56:17] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:56:27] [DEBUG] Starting new iteration
+[2026-09-23 21:56:27] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 21:59:50] [DEBUG] Starting new iteration
+[2026-09-23 21:59:50] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 22:27:50] [DEBUG] Starting new iteration
+[2026-09-23 22:27:50] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 22:28:21] [DEBUG] Starting new iteration
+[2026-09-23 22:28:21] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 22:29:30] [DEBUG] Starting new iteration
+[2026-09-23 22:29:30] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 22:29:36] [DEBUG] Starting new iteration
+[2026-09-23 22:29:36] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 22:30:06] [DEBUG] Starting new iteration
+[2026-09-23 22:30:06] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 22:30:35] [DEBUG] Starting new iteration
+[2026-09-23 22:30:35] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches
+[2026-09-23 22:40:15] [DEBUG] Starting new iteration
+[2026-09-23 22:40:15] [DEBUG] Processing run Allure, URL: https://allure.dev.adsw.io/project/105/launches[2026-09-27 19:23:35] [DEBUG] Starting new iteration
+[2026-09-27 19:23:35] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 152901
+[2026-09-27 19:23:36] [WARNING] Not able to authenticate to https://allure.dev.adsw.io/api/login/system
+[2026-09-27 19:23:36] [INFO] Reseived 0 results
+[2026-09-27 19:23:36] [INFO] Results processed fine
+[2026-09-27 19:24:27] [DEBUG] Starting new iteration
+[2026-09-27 19:24:27] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 0
+[2026-09-27 19:24:27] [WARNING] Not able to authenticate to https://allure.dev.adsw.io/api/login/system
+[2026-09-27 19:24:27] [INFO] Reseived 0 results
+[2026-09-27 19:24:27] [INFO] Results processed fine
+[2026-09-27 19:26:12] [DEBUG] Starting new iteration
+[2026-09-27 19:26:12] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 0
+[2026-09-27 19:26:12] [WARNING] Not able to authenticate to https://allure.dev.adsw.io/api/login/system
+[2026-09-27 19:26:12] [INFO] Reseived 0 results
+[2026-09-27 19:26:12] [INFO] Results processed fine
+[2026-09-27 19:26:34] [DEBUG] Starting new iteration
+[2026-09-27 19:26:34] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 0
+[2026-09-27 19:28:01] [DEBUG] Starting new iteration
+[2026-09-27 19:28:01] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 0
+[2026-09-27 19:29:49] [DEBUG] Starting new iteration
+[2026-09-27 19:29:49] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 0
+[2026-09-27 19:29:54] [INFO] Reseived 25 results
+[2026-09-27 19:29:54] [DEBUG] Result 9 added to the DB with 21 tests
+[2026-09-27 19:29:54] [DEBUG] Result 10 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 11 added to the DB with 21 tests
+[2026-09-27 19:29:54] [DEBUG] Result 12 added to the DB with 21 tests
+[2026-09-27 19:29:54] [DEBUG] Result 13 added to the DB with 21 tests
+[2026-09-27 19:29:54] [DEBUG] Result 14 added to the DB with 21 tests
+[2026-09-27 19:29:54] [DEBUG] Result 15 added to the DB with 21 tests
+[2026-09-27 19:29:54] [DEBUG] Result 16 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 17 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 18 added to the DB with 21 tests
+[2026-09-27 19:29:54] [DEBUG] Result 19 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 20 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 21 added to the DB with 21 tests
+[2026-09-27 19:29:54] [DEBUG] Result 22 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 23 added to the DB with 21 tests
+[2026-09-27 19:29:54] [DEBUG] Result 24 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 25 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 26 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 27 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 28 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 29 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 30 added to the DB with 1 tests
+[2026-09-27 19:29:54] [DEBUG] Result 31 added to the DB with 1 tests
+[2026-09-27 19:29:54] [INFO] Results processed fine
+[2026-09-27 19:38:08] [DEBUG] Starting new iteration
+[2026-09-27 19:38:08] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 152909
+[2026-09-27 19:38:08] [INFO] Reseived 0 results
+[2026-09-27 19:38:08] [INFO] Results processed fine
+[2026-09-27 19:38:26] [DEBUG] Starting new iteration
+[2026-09-27 19:38:26] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 0
+[2026-09-27 19:38:29] [INFO] Reseived 25 results
+[2026-09-27 19:38:29] [DEBUG] Result 9 added to the DB with 1 tests
+[2026-09-27 19:38:29] [DEBUG] Result 10 added to the DB with 1 tests
+[2026-09-27 19:38:29] [DEBUG] Result 11 added to the DB with 1 tests
+[2026-09-27 19:38:29] [DEBUG] Result 12 added to the DB with 1 tests
+[2026-09-27 19:38:29] [DEBUG] Result 13 added to the DB with 1 tests
+[2026-09-27 19:38:29] [DEBUG] Result 14 added to the DB with 1 tests
+[2026-09-27 19:38:29] [DEBUG] Result 15 added to the DB with 1 tests
+[2026-09-27 19:38:29] [DEBUG] Result 16 added to the DB with 1 tests
+[2026-09-27 19:38:29] [DEBUG] Result 17 added to the DB with 21 tests
+[2026-09-27 19:38:29] [DEBUG] Result 18 added to the DB with 1 tests
+[2026-09-27 19:38:29] [DEBUG] Result 19 added to the DB with 21 tests
+[2026-09-27 19:38:29] [DEBUG] Result 20 added to the DB with 1 tests
+[2026-09-27 19:38:29] [DEBUG] Result 21 added to the DB with 1 tests
+[2026-09-27 19:38:30] [DEBUG] Result 22 added to the DB with 21 tests
+[2026-09-27 19:38:30] [DEBUG] Result 23 added to the DB with 1 tests
+[2026-09-27 19:38:30] [DEBUG] Result 24 added to the DB with 1 tests
+[2026-09-27 19:38:30] [DEBUG] Result 25 added to the DB with 21 tests
+[2026-09-27 19:38:30] [DEBUG] Result 26 added to the DB with 21 tests
+[2026-09-27 19:38:30] [DEBUG] Result 27 added to the DB with 21 tests
+[2026-09-27 19:38:30] [DEBUG] Result 28 added to the DB with 21 tests
+[2026-09-27 19:38:30] [DEBUG] Result 29 added to the DB with 21 tests
+[2026-09-27 19:38:30] [DEBUG] Result 30 added to the DB with 1 tests
+[2026-09-27 19:38:30] [DEBUG] Result 31 added to the DB with 21 tests
+[2026-09-27 19:38:30] [INFO] Results processed fine
+[2026-11-21 20:01:45] [DEBUG] Starting new iteration
+[2026-11-21 20:01:45] [DEBUG] Processing run Astra, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 0
+[2026-11-21 20:01:49] [INFO] Reseived 25 results
+[2026-11-21 20:01:49] [DEBUG] Result 11 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 12 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 13 added to the DB with 1 tests
+[2026-11-21 20:01:49] [DEBUG] Result 14 added to the DB with 1 tests
+[2026-11-21 20:01:49] [DEBUG] Result 15 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 16 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 17 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 18 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 19 added to the DB with 1 tests
+[2026-11-21 20:01:49] [DEBUG] Result 20 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 21 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 22 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 23 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 24 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 25 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 26 added to the DB with 1 tests
+[2026-11-21 20:01:49] [DEBUG] Result 27 added to the DB with 21 tests
+[2026-11-21 20:01:49] [DEBUG] Result 28 added to the DB with 1 tests
+[2026-11-21 20:01:49] [DEBUG] Result 29 added to the DB with 1 tests
+[2026-11-21 20:01:49] [DEBUG] Result 30 added to the DB with 21 tests
+[2026-11-21 20:01:50] [DEBUG] Result 31 added to the DB with 21 tests
+[2026-11-21 20:01:50] [DEBUG] Result 32 added to the DB with 21 tests
+[2026-11-21 20:01:50] [DEBUG] Result 33 added to the DB with 21 tests
+[2026-11-21 20:03:33] [DEBUG] Starting new iteration
+[2026-11-21 20:03:33] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 0
+[2026-11-21 20:03:36] [INFO] Reseived 25 results
+[2026-11-21 20:03:36] [DEBUG] Result 10 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 11 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 12 added to the DB with 1 tests
+[2026-11-21 20:03:37] [DEBUG] Result 13 added to the DB with 1 tests
+[2026-11-21 20:03:37] [DEBUG] Result 14 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 15 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 16 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 17 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 18 added to the DB with 1 tests
+[2026-11-21 20:03:37] [DEBUG] Result 19 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 20 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 21 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 22 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 23 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 24 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 25 added to the DB with 1 tests
+[2026-11-21 20:03:37] [DEBUG] Result 26 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 27 added to the DB with 1 tests
+[2026-11-21 20:03:37] [DEBUG] Result 28 added to the DB with 1 tests
+[2026-11-21 20:03:37] [DEBUG] Result 29 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 30 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 31 added to the DB with 21 tests
+[2026-11-21 20:03:37] [DEBUG] Result 32 added to the DB with 21 tests
+[2026-11-21 20:03:37] [INFO] Results processed fine
+[2026-11-21 20:05:10] [DEBUG] Starting new iteration
+[2026-11-21 20:05:10] [DEBUG] Processing run Astra, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 0
+[2026-11-21 20:05:13] [INFO] Reseived 25 results
+[2026-11-21 20:05:13] [DEBUG] Result 33 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 34 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 35 added to the DB with 1 tests
+[2026-11-21 20:05:13] [DEBUG] Result 36 added to the DB with 1 tests
+[2026-11-21 20:05:13] [DEBUG] Result 37 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 38 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 39 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 40 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 41 added to the DB with 1 tests
+[2026-11-21 20:05:13] [DEBUG] Result 42 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 43 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 44 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 45 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 46 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 47 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 48 added to the DB with 1 tests
+[2026-11-21 20:05:13] [DEBUG] Result 49 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 50 added to the DB with 1 tests
+[2026-11-21 20:05:13] [DEBUG] Result 51 added to the DB with 1 tests
+[2026-11-21 20:05:13] [DEBUG] Result 52 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 53 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 54 added to the DB with 21 tests
+[2026-11-21 20:05:13] [DEBUG] Result 55 added to the DB with 21 tests
+[2026-11-21 20:05:13] [INFO] Results processed fine
+[2026-11-21 20:05:13] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 158127
+[2026-11-21 20:05:13] [INFO] Reseived 0 results
+[2026-11-21 20:05:13] [INFO] Results processed fine
+[2026-11-21 20:55:56] [DEBUG] Starting new iteration
+[2026-11-21 20:55:56] [DEBUG] Processing run Astra, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 158127
+[2026-11-21 20:55:57] [INFO] Reseived 0 results
+[2026-11-21 20:55:57] [INFO] Results processed fine
+[2026-11-21 20:55:57] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 158127
+[2026-11-21 20:55:57] [INFO] Reseived 0 results
+[2026-11-21 20:55:57] [INFO] Results processed fine
+[2026-11-21 20:56:02] [DEBUG] Starting new iteration
+[2026-11-21 20:56:02] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 158127
+[2026-11-21 20:56:02] [INFO] Reseived 0 results
+[2026-11-21 20:56:02] [INFO] Results processed fine
+[2026-11-21 20:56:02] [DEBUG] Processing run Astra, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 158127
+[2026-11-21 20:56:02] [INFO] Reseived 0 results
+[2026-11-21 20:56:02] [INFO] Results processed fine
+[2026-11-21 21:01:30] [DEBUG] Starting new iteration
+[2026-11-21 21:01:30] [DEBUG] Processing run Astra, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 158127
+[2026-11-21 21:01:31] [INFO] Reseived 0 results
+[2026-11-21 21:01:31] [INFO] Results processed fine
+[2026-11-21 21:01:31] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 158127
+[2026-11-21 21:01:31] [WARNING] Returting https://allure.dev.adsw.io/api/launch?page=0&size=25&projectId=395&preview=true&sort=id%2Cdesc from cache
+[2026-11-21 21:01:31] [INFO] Reseived 0 results
+[2026-11-21 21:01:31] [INFO] Results processed fine
+[2026-11-21 21:01:47] [DEBUG] Starting new iteration
+[2026-11-21 21:01:47] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 158127
+[2026-11-21 21:01:47] [INFO] Reseived 0 results
+[2026-11-21 21:01:47] [INFO] Results processed fine
+[2026-11-21 21:01:47] [DEBUG] Processing run Astra, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 158127
+[2026-11-21 21:01:47] [WARNING] Returting from cache: https://allure.dev.adsw.io/api/launch?page=0&size=25&projectId=395&preview=true&sort=id%2Cdesc
+[2026-11-21 21:01:47] [INFO] Reseived 0 results
+[2026-11-21 21:01:47] [INFO] Results processed fine
+[2026-11-21 21:02:01] [DEBUG] Starting new iteration
+[2026-11-21 21:02:01] [DEBUG] Processing run Astra, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 158127
+[2026-11-21 21:02:02] [INFO] Reseived 0 results
+[2026-11-21 21:02:02] [INFO] Results processed fine
+[2026-11-21 21:02:02] [DEBUG] Processing run Test OS Validation, URL: https://allure.dev.adsw.io/project/395/launches, last_build_checked: 158127
+[2026-11-21 21:02:02] [DEBUG] Returting from cache: https://allure.dev.adsw.io/api/launch?page=0&size=25&projectId=395&preview=true&sort=id%2Cdesc
+[2026-11-21 21:02:02] [INFO] Reseived 0 results
+[2026-11-21 21:02:02] [INFO] Results processed fine

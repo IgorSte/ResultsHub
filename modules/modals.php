@@ -37,9 +37,9 @@
             
             <!-- Footer with buttons -->
             <div class="modal-footer" style="border-top: 1px solid rgba(0,0,0,0.03); border-radius: 0 0 20px 20px;">
-                <button type="button" class="btn btn-primary rounded-pill px-4" id="viewFullReportBtn">
+                <!-- <button type="button" class="btn btn-primary rounded-pill px-4" id="viewFullReportBtn">
                     <i class="bi bi-download me-2"></i>CSV
-                </button>
+                </button> -->
                 <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">
                     <i class="bi bi-x-lg me-2"></i>Close
                 </button>                
@@ -184,9 +184,9 @@
                     <textarea class="form-control rundetails-textarea" 
                                 id="board-edit-comment" 
                                 name="comment"
-                                rows="4"
+                                rows="7"
                                 placeholder="Enter description of the board..."></textarea>
-                    <div class="form-hint">HTML tags are allowed</div>
+                    <div class="form-hint">Supports MD and HTML tags</div>
                 </div>
 
                 <!-- Dropdown-list -->
@@ -207,6 +207,75 @@
                     </select>
                 </div>
 
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="board-edit-notifier-switch"
+                    onclick="tigle_board_notifier()" style="cursor: pointer">
+                    <label class="form-check-label" for="flexSwitchCheckDefault">Notifications</label>
+                </div>
+                <br>
+
+                <div id="board-edit-notifier-block" class="p-3 border bg-light bg-opacity-30">
+                    <!-- Dropdown-list -->
+                    <div class="form-group mb-4">
+                        <label for="record-category" class="form-label">
+                            <i class="bi bi-list-ul me-2"></i>
+                            Notification Method
+                        </label>
+                        <select class="form-select rundetails-select" id="board-edit-notifier_id" name="category">
+                        <?php
+                            $notifiers = $db->get_all('SELECT * from "notifiers" order by "name" asc');
+
+                            foreach ($notifiers as $notifier)
+                            {
+                                echo '<option value="'.$notifier['id'].'">'.$notifier['name'].'</option>';
+                            }
+                        ?>
+                        </select>
+                    </div>
+
+                    <!-- Dropdown-list -->
+                    <div class="form-group mb-4">
+                        <label for="record-category" class="form-label">
+                            <i class="bi bi-list-ul me-2"></i>
+                            Threshold
+                        </label>
+                        <select class="form-select rundetails-select" id="board-edit-notifier_threshold" name="category">
+                            <option value="100">100%</option>
+                            <option value="99">99%</option>
+                            <option value="95">95%</option>
+                            <option value="90">90%</option>
+                            <option value="80">80%</option>
+                            <option value="70">70%</option>
+                            <option value="0">0%</option>
+                        </select>
+                        <div class="form-hint">When the passrate is equal or lower - the notification will be sent</div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label for="record-name" class="form-label">
+                            <i class="bi bi-tag me-2"></i>
+                            Title
+                        </label>
+                        <input type="text" 
+                                class="form-control form-control rundetails-input" 
+                                id="board-edit-notifier_title" 
+                                name="name"
+                                placeholder="Title for the notification message">
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label for="record-name" class="form-label">
+                            <i class="bi bi-tag me-2"></i>
+                            Destination
+                        </label>
+                        <input type="text" 
+                                class="form-control form-control rundetails-input" 
+                                id="board-edit-notifier_destination" 
+                                name="name"
+                                placeholder="Comma or space separated">
+                    </div>
+                </div>
+                
                  <input type="text" id="board-edit-id" style="display: none">
             </div>
             
@@ -261,9 +330,9 @@
                     <textarea class="form-control rundetails-textarea" 
                                 id="section-edit-comment" 
                                 name="comment"
-                                rows="4"
+                                rows="5"
                                 placeholder="Enter description of the secion..."></textarea>
-                    <div class="form-hint">HTML tags are allowed</div>
+                    <div class="form-hint">Supports MD and HTML tags</div>
                 </div>
 
                 <div class="form-group mb-4">
@@ -292,7 +361,7 @@
                 <div class="form-group mb-4" id='section-edit-board_block'>
                     <label for="record-category" class="form-label">
                         <i class="bi bi-list-ul me-2"></i>
-                        Board
+                        Parent Board
                     </label>
                     <select class="form-select rundetails-select" id="section-edit-board" name="category">
                     <?php
@@ -429,7 +498,7 @@
                                 name="comment"
                                 rows="4"
                                 placeholder="Enter description of the secion..."></textarea>
-                    <div class="form-hint">HTML tags are allowed</div>
+                    <div class="form-hint">Supports MD and HTML tags</div>
                 </div>
 
                 <input type="text" id="set-edit-id" style="display: none">
@@ -483,7 +552,7 @@
                 <div class="form-group mb-4" id='machine-edit-board_block'>
                     <label for="record-category" class="form-label">
                         <i class="bi bi-list-ul me-2"></i>
-                        Board
+                        Parent Board
                     </label>
                     <select class="form-select rundetails-select" id="machine-edit-board" name="category">
                     <?php
@@ -531,7 +600,7 @@
                                 name="comment"
                                 rows="4"
                                 placeholder="Enter description of the secion..."></textarea>
-                    <div class="form-hint">HTML tags are allowed</div>
+                    <div class="form-hint">Supports MD and HTML tags</div>
                 </div>
 
                 <input type="text" id="machine-edit-id" style="display: none">
@@ -615,7 +684,25 @@
                                 name="comment"
                                 rows="4"
                                 placeholder="Enter description of the secion..."></textarea>
-                    <div class="form-hint">HTML tags are allowed</div>
+                    <div class="form-hint">Supports MD and HTML tags</div>
+                </div>
+
+                <!-- Dropdown-list -->
+                <div class="form-group mb-4" id='run-edit-section_block'>
+                    <label for="record-category" class="form-label">
+                        <i class="bi bi-list-ul me-2"></i>
+                        Parent Section
+                    </label>
+                    <select class="form-select rundetails-select" id="run-edit-section-id" name="category">
+                    <?php
+                        $sections = $db->get_all('SELECT * from "sections" where board_id = '.$board_id.' order by name asc');
+
+                        foreach ($sections as $section)
+                        {
+                            echo '<option value="'.$section['id'].'">'.$section['name'].'</option>';
+                        }
+                    ?>
+                    </select>
                 </div>
 
                 <div class="btn-group mb-4" role="group" aria-label="Status">
@@ -649,7 +736,7 @@
 
                 <div id="run-edit-scout-data">
                     <!-- Dropdown-list -->
-                    <div class="form-group mb-4" id='run-edit-scout-parser'>
+                    <div class="form-group mb-4">
                         <label for="record-category" class="form-label">
                             <i class="bi bi-list-ul me-2"></i>
                             Parser for the results
@@ -751,7 +838,6 @@
                 </div>
 
                 <input type="text" id="run-edit-id" style="display: none">
-                <input type="text" id="run-edit-section-id" style="display: none">
             </div>
             
             <!-- Footer with buttons -->
@@ -804,6 +890,102 @@
             <!-- В модальном окне, вместо пустого контента -->
             <div id="run-start-loader" class="skeleton-table-loader p-3">
                 Loading...
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="machineExecutorsModal" tabindex="-1" aria-labelledby="machineExecutorsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-custom-90 modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px; border: none; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+            
+            <!-- Header with gradient -->
+            <div class="modal-header" style="background: linear-gradient(135deg, #f8faff, #ffffff); border-bottom: 1px solid rgba(0,0,0,0.03); border-radius: 20px 20px 0 0;">
+                <h5 class="modal-title fw-bold" id="machineExecutorsModalLabel">
+                    <i class="bi bi-info-circle me-2" style="color: #3b82f6;"></i>
+                    <span class="fw-semibold fs-5" id="machine-executors-name"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <!-- Main body -->
+            <div id="machine-executors-content" class="modal-body p-4"></div>
+
+            <!-- Empty modal placeholder -->
+            <div id="machine-executors-loader" class="skeleton-table-loader p-3">
+
+            <!-- Table header -->
+            <div class="skeleton-header-row">
+                <div class="skeleton-cell skeleton-label" style='background: none'></div>
+                <?php for ($ii = 0; $ii < 5; $ii++) { ?>
+                    <div class="skeleton-cell skeleton-value"></div>
+                <?php } ?>
+            </div>
+
+            <?php for ($i = 0; $i < 5; $i++) { ?>
+                <div class="skeleton-row">
+                    <div class="skeleton-cell skeleton-label"></div>
+                    <?php for ($ii = 0; $ii < 5; $ii++) { ?>
+                        <div class="skeleton-cell skeleton-value"></div>
+                    <?php } ?>
+                </div>
+            <?php } ?>
+        </div>
+            
+            <!-- Footer with buttons -->
+            <div class="modal-footer" style="border-top: 1px solid rgba(0,0,0,0.03); border-radius: 0 0 20px 20px;">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-2"></i>Close
+                </button>                
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="notificationsModal" tabindex="-1" aria-labelledby="notificationsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-custom-90 modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px; border: none; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+            
+            <!-- Header with gradient -->
+            <div class="modal-header" style="background: linear-gradient(135deg, #f8faff, #ffffff); border-bottom: 1px solid rgba(0,0,0,0.03); border-radius: 20px 20px 0 0;">
+                <h5 class="modal-title fw-bold" id="notificationsModalLabel">
+                    <i class="bi bi-info-circle me-2" style="color: #3b82f6;"></i>
+                    <span class="fw-semibold fs-5" id="notifications-name"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <!-- Main body -->
+            <div id="notifications-content" class="modal-body p-4"></div>
+
+            <!-- Empty modal placeholder -->
+            <div id="notifications-loader" class="skeleton-table-loader p-3">
+
+            <!-- Table header -->
+            <div class="skeleton-header-row">
+                <div class="skeleton-cell skeleton-label" style='background: none'></div>
+                <?php for ($ii = 0; $ii < 5; $ii++) { ?>
+                    <div class="skeleton-cell skeleton-value"></div>
+                <?php } ?>
+            </div>
+
+            <?php for ($i = 0; $i < 5; $i++) { ?>
+                <div class="skeleton-row">
+                    <div class="skeleton-cell skeleton-label"></div>
+                    <?php for ($ii = 0; $ii < 5; $ii++) { ?>
+                        <div class="skeleton-cell skeleton-value"></div>
+                    <?php } ?>
+                </div>
+            <?php } ?>
+        </div>
+            
+            <!-- Footer with buttons -->
+            <div class="modal-footer" style="border-top: 1px solid rgba(0,0,0,0.03); border-radius: 0 0 20px 20px;">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-2"></i>Close
+                </button>                
             </div>
         </div>
     </div>
