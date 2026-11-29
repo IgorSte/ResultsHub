@@ -10,6 +10,7 @@ Currently supported:
 
 - **Collecting results** from [Allure TestOps](https://qameta.io/) (via the Scout service)
 - **Executing automation** locally and storing the results as Allure reports (via the Executor service)
+- **Email notifications** when a run's pass rate drops to or below a configurable threshold (via the Notifier service)
 
 Additional parsers (GitLab, Jenkins) are in progress.
 
@@ -20,13 +21,15 @@ ResultsHub consists of three parts:
 | Component | Tech | Description |
 |---|---|---|
 | Web UI | PHP, Bootstrap, Chart.js, jQuery | Boards with runs, charts, machines and test sets management, embedded Allure reports |
-| Background services | Python 3.14 (Poetry) | `scout.py` pulls results from external sources, `executor.py` runs automation on registered machines and processes results |
-| Database | PostgreSQL | Two databases: `boards` (configuration: projects, boards, runs, machines, sets, executors) and `results` (results, tests, associations) |
+| Background services | Python 3.14 (Poetry) | `scout.py` pulls results from external sources, `executor.py` runs automation on registered machines and processes results, `notifier.py` sends notification emails |
+| Database | PostgreSQL | Two databases: `boards` (configuration: projects, boards, runs, machines, sets, executors, notifiers) and `results` (results, tests, associations) |
 
 ```
 External sources ──▶ scout.py ──┐
                                 ├──▶ PostgreSQL ──▶ Web UI (boards, charts, reports)
 machines ──▶ executor.py ───────┘        + static Allure reports in results/
+
+pass rate alerts (queued in DB) ──▶ notifier.py ──▶ email via SMTP
 ```
 
 ### Repository layout
@@ -36,16 +39,24 @@ machines ──▶ executor.py ───────┘        + static Allure r
 ├── rest.php                                # REST API (details, charts, run_start, logs, UI actions)
 ├── modules/                                # PHP/JS/CSS UI modules
 ├── static/                                 # Frontend libraries (Bootstrap, Chart.js, jQuery, ...)
+├── logs/                                   # Background services and cron logs
 ├── background/
 │   ├── scout.py                            # Collects results from external sources
 │   ├── executor.py                         # Executes automation and processes results
+│   ├── notifier.py                         # Sends queued notifications (pass rate alerts)
+│   ├── general.py                          # Shared helpers (DB, logging, notification HTML)
+│   ├── executors/                          # Working directories for the executors
 │   ├── parsers/                            # Source parsers (allure_testops, allure_local, ...)
+│   ├── notifiers/                          # Notifier implementations (email, ...)
 │   ├── config.py                           # DB connection settings
-│   ├── credentials.json                    # Credentials for external systems
+│   ├── credentials.json                    # Credentials for external systems and SMTP
 │   └── pyproject.toml                      # Python dependencies (Poetry)
-├── boards.sql                              # Schema + demo data for the "boards" database
+├── boards.sql                              # Schema for the "boards" database
+├── boards_demodata.sql                     # Demo data for the "boards" database
 ├── results.sql                             # Schema for the "results" database
-└── results/                                # Stored Allure reports (one folder per result)
+├── results_demodata.sql                    # Demo data for the "results" database
+├── results/                                # Stored Allure reports (one folder per result)
+└── results_cache/                          # Cache directory for result processing
 ```
 
 ## Deployment
@@ -120,6 +131,11 @@ sudo add-apt-repository ppa:deadsnakes/ppa
 sudo apt update
 sudo apt install python3.14 python3.14-venv
 
+sudo apt install -y openjdk-17-jre-headless
+wget https://github.com/allure-framework/allure2/releases/download/2.46.2/allure_2.46.2-1_all.deb
+sudo apt install -f -y
+sudo dpkg -i allure_2.46.2-1_all.deb
+
 cd /opt/ResultsHub/background
 poetry install
 ```
@@ -127,11 +143,19 @@ poetry install
 ### Credentials
 
 Edit `background/credentials.json` and add credentials for each external system
-referenced by the `parsers` table:
+referenced by the `parsers` table and for each notifier referenced by the
+`notifiers` table:
 
 ```json
 {
     "allure_testops": {
+        "login": "user",
+        "password": "pass"
+    },
+    "email": {
+        "smtp_server": "smtp.example.com",
+        "smtp_port": 465,
+        "sender": "resultshub@example.com",
         "login": "user",
         "password": "pass"
     }
@@ -140,7 +164,7 @@ referenced by the `parsers` table:
 
 ### Running
 
-Both services perform one iteration per launch, so schedule them with cron
+The services perform one iteration per launch, so schedule them with cron
 (e.g. every minute).
 
 To run manually:
@@ -149,28 +173,45 @@ To run manually:
 cd /opt/ResultsHub/background
 poetry run python3 scout.py --credentials credentials.json
 poetry run python3 executor.py --credentials credentials.json
+poetry run python3 notifier.py --credentials credentials.json
 ```
 
 ### Cron configuration
 
-Add the following entries with `crontab -e` to run both services every minute:
+Add the following entries with `crontab -e` to run the services periodically:
 
 ```cron
-*/5 * * * * cd /opt/ResultsHub/background && ~/.local/bin/poetry run python3 scout.py --credentials credentials.json >> /opt/ResultsHub/log/cron.log 2>&1
-* * * * * cd /opt/ResultsHub/background && ~/.local/bin/poetry run python3 executor.py --credentials credentials.json >> /opt/ResultsHub/log/cron.log 2>&1
+*/5 * * * * cd /opt/ResultsHub/background && ~/.local/bin/poetry run python3 scout.py --credentials credentials.json >> /opt/ResultsHub/logs/cron.log 2>&1
+* * * * * cd /opt/ResultsHub/background && ~/.local/bin/poetry run python3 executor.py --credentials credentials.json >> /opt/ResultsHub/logs/cron.log 2>&1
+* * * * * cd /opt/ResultsHub/background && ~/.local/bin/poetry run python3 notifier.py --credentials credentials.json >> /opt/ResultsHub/logs/cron.log 2>&1
 ```
 
 > **Note:** cron runs with a minimal environment, so use the full path to the
 > poetry binary — find it with `command -v poetry` in a regular shell
 > (commonly `/usr/local/bin/poetry` or `~/.local/bin/poetry`).
 
-Logs are written to `log/scout.log` and `log/executor.log`; cron's own stdout/stderr
-goes to `log/cron.log`.
+Logs are written to `logs/scout.log`, `logs/executor.log` and `logs/notifier.log`; cron's own stdout/stderr
+goes to `logs/cron.log`.
+
+### Notifications
+
+ResultsHub can send an HTML email alert when a run's pass rate drops to or
+below a configurable threshold. The alert email contains the run summary, test
+statistics and the list of failed tests with a link to the full report.
+
+To enable it, open the board settings, turn on the notifier and set the
+threshold and the destination email address. Every new result collected by
+`scout.py` or produced by `executor.py` is then checked, and matching alerts
+are queued in the `notifications` table. The `notifier.py` service (already
+included in the cron setup above) sends the queued alerts via SMTP, retrying
+failed attempts several times before giving up. SMTP is configured under the
+`email` key in `background/credentials.json` (see the Credentials section).
 
 ## Usage
 
 - **Boards** — group runs into dashboards with sections and comments; track
-  pass/fail trends and statistics per run; start the new runs.
+  pass/fail trends and statistics per run; start the new runs; configure
+  pass rate notifications.
 - **Machines** — register machines that can execute automation.
 - **Sets** — define test sets (command line, environment, artifacts) to be executed.
 

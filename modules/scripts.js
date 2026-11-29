@@ -28,6 +28,41 @@ function save_new_order(type, ids_list)
     });
 }
 
+
+function get_verbose_duration(seconds) {
+    let text = '';
+
+    if (seconds < 60) {
+        text = seconds + 's';
+    } else if (seconds < 3600) {
+        const min = Math.floor(seconds / 60);
+        const sec = seconds - min * 60;
+        text = min + 'm ' + sec + 's';
+    } else if (seconds < 3600 * 24) {
+        const hour = Math.floor(seconds / 3600);
+        const min = Math.round((seconds - hour * 3600) / 60);
+        text = hour + 'h ' + min + 'm';
+    } else {
+        const day = Math.floor(seconds / (3600 * 24));
+        const hour = Math.round((seconds - day * (3600 * 24)) / 3600);
+        text = day + 'd ' + hour + 'h';
+    }
+
+    return text;
+}
+
+
+function update_age_badges() {
+    document.querySelectorAll('.age-badge').forEach(el => {
+        let seconds = parseInt(el.getAttribute('data-finish-time'));
+        if (seconds) {
+            el.textContent = get_verbose_duration(Math.floor(Date.now()/1000) - seconds);
+        }
+    });
+}
+setInterval(update_age_badges, 60000);
+
+
 // moving sections
 const tablesContainer = document.getElementById('tables-container');
 if (tablesContainer !== null) {

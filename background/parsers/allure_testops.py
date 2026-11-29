@@ -132,31 +132,33 @@ class AllureTestOps:
                                 set_start_time = round(job['createdDate'] / 1000)
 
                     # print(f'!!!!!!!! {in_progress}')
-                    if in_progress:
-                        data = {
-                            "name": result['name'],
-                            "parser_id": self.parser_id,
-                            "build_id": result['id'],
-                            "base_url": self.base_url,
-                            "full_url": f"https://{self.domain_name}/launch/{result['id']}/tree",
-                            "start_time": set_start_time,
-                            "in_progress": True,
-                            "in_progress_url": in_progress_url,
-                        }
-                        results.append(data)
-                        scout_log.debug(f'Job is running for the URL: {result['full_url']}')
-                        continue
-                    if not is_finished:
-                        scout_log.debug(f'Job if not finished for the result {result['id']} - skipping')
-                        continue
+                    # if in_progress:
+                    #     data = {
+                    #         "name": result['name'],
+                    #         "parser_id": self.parser_id,
+                    #         "build_id": result['id'],
+                    #         "base_url": self.base_url,
+                    #         "full_url": f"https://{self.domain_name}/launch/{result['id']}/tree",
+                    #         "start_time": set_start_time,
+                    #         "in_progress": True,
+                    #         "in_progress_url": in_progress_url,
+                    #     }
+                    #     results.append(data)
+                    #     scout_log.debug(f'Job is running for the URL: {data['full_url']}')
+                    #     continue
+                    # if not is_finished:
+                    #     scout_log.debug(f'Job if not finished for the result {result['id']} - skipping')
+                    #     continue
 
                     # filtering tests by the name
                     if not re.search(self.set_filter, result['name']):
-                        scout_log.debug(f'The run {result['id']} did not pass the set filter: "{self.set_filter}" vs "{result['name']}"')
+                        scout_log.debug(f'The build {result['id']} did not pass the set filter: "{self.set_filter}" vs "{result['name']}"')
                         continue
 
                     details = self._get_result_details(result['id'])
                     if 'content' in details:
+                        scout_log.debug(f'Counting results for the build {result['id']}')
+
                         tests_total = 0
                         tests_passed = 0
                         tests_skipped = 0

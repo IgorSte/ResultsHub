@@ -8,4 +8,6 @@
     $conf_db_name_results = "results";
 
     $conf_board_update_interval = 60; # in secs
+    $conf_jira_base_url = 'https://tracker.yandex.ru/';
+    date_default_timezone_set('Europe/Moscow');
 ?>

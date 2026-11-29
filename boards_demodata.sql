@@ -1,0 +1,30 @@
+INSERT into "projects" ("name") values ('Demo Project');
+
+
+INSERT into "boards" ("name", "comment", "project_id") values 
+    ('Demo Board', 'HTML is <b>supported</b> in the comments.', 1),
+    ('Board two', 'Some long text that may describe the<br> <b>dashboards</b>', 1),
+    ('Board three', 'Some long text that may describe the<br> <b>dashboards</b>', 1);
+
+
+INSERT into "sections" ("board_id", "name", "comment", "color", "sort_order") values
+    (1, 'Demo Section', 'The demo test cases', '#ffffaa', 0),
+    (1, 'Demo two', 'some comment', '#cbffcb', 1);
+
+
+INSERT into "runs" ("section_id", "name", "tags", "comment", "sort_order") values
+    (1, 'Demo Run', 'tag one,two', 'some comment', 1),
+    (1, 'Demo Smoke', 'tag one,two', 'some comment', 2),
+    (2, 'Demo Two', 'tag one,two', 'some comment', 3);
+
+
+INSERT into "machines" ("name", "board_id", "hc_ip_port", "comment") values 
+    ('Machine 1', 1, 'localhost:22', 'A machine placeholder'),
+    ('Machine 2', 1, 'localhost:8000', 'A machine placeholder'),
+    ('Machine 3', 2, 'localhost:8000', 'A machine placeholder');
+
+
+INSERT into "sets" ("name", "git_url", "local_artifacts", "comment", "commandline") values
+    ('Set 1', '', './local_artifacts/test_one.py', 'Default set', 
+        'poetry run python3 -m pytest test_one.py -v --capture=tee-sys --alluredir ./allure-results --clean-alluredir'),
+    ('Set 2', 'https://github.com/IgorSte/ResultsHub', '', 'Set 2', '');
