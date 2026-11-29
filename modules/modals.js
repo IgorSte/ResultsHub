@@ -134,15 +134,35 @@ function init_buttons()
             const name = this.getAttribute('data-board-name');
             const comment = this.getAttribute('data-board-comment');
             const project_id = this.getAttribute('data-board-project_id');
-            
+            const notifier_enabled = this.getAttribute('data-board-notifier_enabled');
+            const notifier_id = this.getAttribute('data-board-notifier_id');
+            const notifier_threshold = this.getAttribute('data-board-notifier_threshold');
+            const notifier_title = this.getAttribute('data-board-notifier_title');
+            const notifier_destination = this.getAttribute('data-board-notifier_destination');
+       
             if (id == -1) title = 'Creating Board';
             else title = 'Editing Board: ' + name;
+            
+            const notifier_switch = document.getElementById('board-edit-notifier-switch');
+
+            if (notifier_enabled == 'f') {
+                document.getElementById('board-edit-notifier-block').style.display = 'none';
+                notifier_switch.checked = false;
+            }
+            else {
+                document.getElementById('board-edit-notifier-block').style.display = 'block';
+                notifier_switch.checked = true;
+            }
 
             document.getElementById('board-edit-title').textContent = title;
             document.getElementById('board-edit-id').value = id;
             document.getElementById('board-edit-name').value = name;
             document.getElementById('board-edit-comment').value = comment;
             document.getElementById('board-edit-project').value = project_id;
+            document.getElementById('board-edit-notifier_id').value = notifier_id;
+            document.getElementById('board-edit-notifier_threshold').value = notifier_threshold;
+            document.getElementById('board-edit-notifier_title').value = notifier_title;
+            document.getElementById('board-edit-notifier_destination').value = notifier_destination;
         });
     });
 
@@ -243,6 +263,69 @@ function init_buttons()
     });
 
 
+    const machineExecutorsButtons = document.querySelectorAll('[data-bs-target="#machineExecutorsModal"]');
+    
+    machineExecutorsButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-machine-id');
+            const name = this.getAttribute('data-machine-name');
+            
+            document.getElementById('machine-executors-name').textContent = 'Executors for Machine: ' + name;
+            document.getElementById('machine-executors-loader').style.display = 'block';
+            document.getElementById('machine-executors-content').style.display = 'none';
+            
+            fetch(`api/executors/${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('machine-executors-content').innerHTML = data.data;
+                    } else {
+                        alert(data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Connection error');
+                })
+                .finally(() => {
+                    document.getElementById('machine-executors-loader').style.display = 'none';
+                    document.getElementById('machine-executors-content').style.display = 'block';
+                });
+        });
+    });
+
+
+    const notificationsButtons = document.querySelectorAll('[data-bs-target="#notificationsModal"]');
+    
+    notificationsButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // const id = this.getAttribute('data-board-id');
+            
+            document.getElementById('notifications-name').textContent = 'Notificaions';
+            document.getElementById('notifications-loader').style.display = 'block';
+            document.getElementById('notifications-content').style.display = 'none';
+            
+            fetch(`api/notifications/0`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('notifications-content').innerHTML = data.data;
+                    } else {
+                        alert(data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Connection error');
+                })
+                .finally(() => {
+                    document.getElementById('notifications-loader').style.display = 'none';
+                    document.getElementById('notifications-content').style.display = 'block';
+                });
+        });
+    });
+
+
     const runEditButtons = document.querySelectorAll('[data-bs-target="#runEditModal"]');
 
     runEditButtons.forEach(button => {
@@ -260,8 +343,14 @@ function init_buttons()
             const executor_set_id = this.getAttribute('data-executor-set-id');
             const manual_parser_id = this.getAttribute('data-manual-parser-id');
 
-            if (id == -1) title = 'Creating Run';
-            else title = 'Editing Run: ' + name;
+            if (id == -1) {
+                title = 'Creating Run';
+                document.getElementById('run-edit-section_block').style.display = 'none';
+            }
+            else {
+                title = 'Editing Run: ' + name;
+                document.getElementById('run-edit-section_block').style.display = 'block';
+            }
             
             document.getElementById('run-edit-title').textContent = title;
             document.getElementById('run-edit-id').value = id;
@@ -305,6 +394,18 @@ function init_buttons()
 document.addEventListener('DOMContentLoaded', function() {
     init_buttons();
 });
+
+
+function tigle_board_notifier()
+{
+    const notifier_switch = document.getElementById('board-edit-notifier-switch');
+    if (notifier_switch.checked) {
+        document.getElementById('board-edit-notifier-block').style.display = 'block';
+    }
+    else {
+        document.getElementById('board-edit-notifier-block').style.display = 'none';
+    }
+}
 
 
 function section_edit_color_preview()
@@ -379,6 +480,16 @@ function board_edit_save(do_delete = false)
     const name = document.getElementById('board-edit-name').value;
     const comment = document.getElementById('board-edit-comment').value;
     const project_id = document.getElementById('board-edit-project').value;
+    const notifier_id = document.getElementById('board-edit-notifier_id').value;
+    const notifier_threshold = document.getElementById('board-edit-notifier_threshold').value;
+    const notifier_title = document.getElementById('board-edit-notifier_title').value;
+    const notifier_destination = document.getElementById('board-edit-notifier_destination').value;
+
+    const notifier_switch = document.getElementById('board-edit-notifier-switch');
+    var notifier_enabled = false;
+    if (notifier_switch.checked) {
+        notifier_enabled = true;
+    }
 
     if (!do_delete) {
         if (name.length == 0) {
@@ -405,7 +516,12 @@ function board_edit_save(do_delete = false)
             body: JSON.stringify({
                 name: name,
                 comment: comment,
-                project_id: project_id
+                project_id: project_id,
+                notifier_enabled: notifier_enabled,
+                notifier_id: notifier_id,
+                notifier_threshold: notifier_threshold,
+                notifier_title: notifier_title,
+                notifier_destination: notifier_destination
             })
         })
         .then(response => response.json())
@@ -765,17 +881,25 @@ function run_edit_save(do_delete = false)
         .then(data => {
             if (data.success) {
                 showSuccess('Saved')
-                if (!do_delete) {
-                    if (id >= 0) {
-                        document.getElementById('run_tr_' + id).outerHTML = data.data
-                    }
-                    else {
-                        document.getElementById('section_div_' + section_id).outerHTML = data.data
-                    }
+
+                if ('data_board' in data && data.data_board) {
+                    document.getElementById('board_container').innerHTML = data.data_board;
                     init_buttons();
                 }
                 else {
-                    document.getElementById('run_tr_' + id).style.display = 'none';
+                    if (!do_delete) {
+                        if (id >= 0) {
+                            document.getElementById('run_progress_tr_' + id)?.remove();
+                            document.getElementById('run_tr_' + id).outerHTML = data.data;
+                        }
+                        else {
+                            document.getElementById('section_div_' + section_id).outerHTML = data.data;
+                        }
+                        init_buttons();
+                    }
+                    else {
+                        document.getElementById('run_tr_' + id).style.display = 'none';
+                    }
                 }
 
                 const runEditModal = bootstrap.Modal.getInstance(document.getElementById('runEditModal'));
@@ -853,12 +977,12 @@ function run_start()
 }
 
 
-function run_stop(run_id)
+function run_stop(id)
 {
     if (confirm('Are you sure you want to stop the run?')) {
         var method = 'POST';
         
-        fetch(`api/run_stop/${run_id}`,
+        fetch(`api/run_stop/${id}`,
             {
                 method: method,
                 headers: {
@@ -871,8 +995,8 @@ function run_stop(run_id)
             .then(data => {
                 if (data.success) {
                     showInfo('Stopping shedulled...')
-                    document.getElementById('run_progress_tr_' + run_id)?.remove();
-                    document.getElementById('run_tr_' + run_id).outerHTML = data.data;
+                    document.getElementById('run_progress_tr_' + id)?.remove();
+                    document.getElementById('run_tr_' + id).outerHTML = data.data;
                     init_buttons();
                 } else {
                     showError(data.error);
@@ -902,7 +1026,7 @@ function run_refresh(run_id)
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                showInfo('Results refresh shedulled...')
+                showInfo('Previous results rescan shedulled...')
             } else {
                 showError(data.error);
             }

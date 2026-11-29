@@ -2,7 +2,28 @@ CREATE table "projects" (
     "id" serial primary key,
     "name" varchar(255)
 );
-INSERT into "projects" ("name") values ('Demo Project');
+
+
+CREATE table "parsers" (
+    "id" serial primary key,
+    "name" varchar(255),
+    "is_local" boolean default false,
+    "class_name" varchar(255),
+    "credentials_name" varchar(255)
+);
+INSERT into "parsers" ("name", "is_local", "class_name", "credentials_name") values
+    ('Allure TestOps', false, 'AllureTestOps', 'allure_testops'),
+    ('Allure local', true, 'AllureLocal', '');
+
+
+CREATE table "notifiers" (
+    "id" serial primary key,
+    "name" varchar(255),
+    "class_name" varchar(255),
+    "credentials_name" varchar(255)
+);
+INSERT into "notifiers" ("name", "class_name", "credentials_name") values
+    ('Email', 'EmailNotifier', 'email');
 
 
 CREATE table "boards" (
@@ -11,12 +32,13 @@ CREATE table "boards" (
     "project_id" int default 0,
     "icon" varchar(255) default 'grid-1x2',
     "comment" text default null,
-    "is_archived" boolean default false -- is ignored by scout
+    "is_archived" boolean default false, -- is ignored by scout
+    "notifier_enabled" boolean default false,
+    "notifier_id" int default 1,
+    "notifier_threshold" int default 99,
+    "notifier_title" text default null,
+    "notifier_destination" text default null
 );
-INSERT into "boards" ("name", "comment", "project_id") values 
-    ('Demo Board', 'HTML is <b>supported</b> in the comments.', 1),
-    ('Board two', 'Some long text that may describe the<br> <b>dashboards</b>', 1),
-    ('Board three', 'Some long text that may describe the<br> <b>dashboards</b>', 1);
 
 
 CREATE table "sections" (
@@ -28,32 +50,6 @@ CREATE table "sections" (
     "sort_order" int default 0,
     "is_archived" boolean default false, -- is ignored by scout
     foreign key (board_id) references boards(id) on delete restrict on update cascade
-);
-INSERT into "sections" ("board_id", "name", "comment", "color", "sort_order") values
-    (1, 'Demo Section', 'The demo test cases', '#ffffaa', 0),
-    (1, 'Demo two', 'some comment', '#cbffcb', 1);
-
-
-CREATE table "executors" (
-    "id" serial primary key,
-    "state" int default null, -- 1 - queued, 10 - starting, 20 - running, 30 - processing, 90 - stopping, 99 - stopped, 100 - done
-    "run_id" int,
-    "set_id" int,
-    "machine_id" int,
-    "parser_id" int,
-    "commandline" text default null,
-    "git_url" text default null,
-    "local_artifacts" text default null,
-    "set_json" text default null,
-    "machine_json" text default null,
-    "pid" int,
-    "working_dir" text default null,
-    "log_file_path" text default null,
-    "execution_log" text default null,
-    "result_id" int default 0,
-    "approximate_duration" int default null,
-    "start_time" timestamptz default current_timestamp,
-    "finish_time" timestamptz
 );
 
 
@@ -86,25 +82,9 @@ CREATE table "runs" (
     "sort_order" int default 0,
     "update_time" timestamptz default current_timestamp,
 
-    foreign key (section_id) references sections(id) on delete restrict on update cascade,
-    foreign key (executor_id) references executors(id) on delete set null on update cascade
+    foreign key (section_id) references sections(id) on delete restrict on update cascade
 );
-INSERT into "runs" ("section_id", "name", "tags", "comment", "sort_order") values
-    (1, 'Demo Run', 'tag one,two', 'some comment', 1),
-    (1, 'Demo Smoke', 'tag one,two', 'some comment', 2),
-    (2, 'Demo Two', 'tag one,two', 'some comment', 3);
-
-
-CREATE table "parsers" (
-    "id" serial primary key,
-    "name" varchar(255),
-    "is_local" boolean default false,
-    "class_name" varchar(255),
-    "credentials_name" varchar(255)
-);
-INSERT into "parsers" ("name", "is_local", "class_name", "credentials_name") values
-    ('Allure TestOps', false, 'AllureTestOps', 'allure_testops'),
-    ('Allure local', true, 'AllureLocal', '');
+CREATE index run_index on runs (id);
 
 
 CREATE table "users" (
@@ -145,13 +125,8 @@ CREATE table "machines" (
     "status" int default 0, -- 0 - unknown, 1 - up, 2 - down
     "executor_id" int default null,
 
-    foreign key (board_id) references boards(id) on delete restrict on update cascade,
-    foreign key (executor_id) references executors(id) on delete set null on update cascade
+    foreign key (board_id) references boards(id) on delete restrict on update cascade
 );
-INSERT into "machines" ("name", "board_id", "hc_ip_port", "comment") values 
-    ('Machine 1', 1, 'localhost:22', 'A machine placeholder'),
-    ('Machine 2', 1, 'localhost:8000', 'A machine placeholder'),
-    ('Machine 3', 2, 'localhost:8000', 'A machine placeholder');
 
 
 CREATE table "sets" (
@@ -164,7 +139,44 @@ CREATE table "sets" (
     "parser_id" int default 2,
     "comment" text default null
 );
-INSERT into "sets" ("name", "git_url", "local_artifacts", "comment", "commandline") values
-    ('Set 1', '', './local_artifacts/test_one.py', 'Default set', 
-        'poetry run python3 -m pytest test_one.py -v --capture=tee-sys --alluredir ./allure-results --clean-alluredir'),
-    ('Set 2', 'https://github.com/IgorSte/ResultsHub', '', 'Set 2', '');
+
+
+CREATE table "executors" (
+    "id" serial primary key,
+    "state" int default 1, -- 1 - queued, 10 - starting, 20 - running, 30 - processing, 90 - stopping, 98 - failed, 99 - stopped, 100 - done
+    "run_id" int,
+    "set_id" int,
+    "machine_id" int,
+    "parser_id" int,
+    "commandline" text default null,
+    "git_url" text default null,
+    "local_artifacts" text default null,
+    "set_json" text default null,
+    "machine_json" text default null,
+    "pid" int,
+    "working_dir" text default null,
+    "log_file_path" text default null,
+    "execution_log" text default null,
+    "result_id" int default 0,
+    "approximate_duration" int default null,
+    "start_time" timestamptz default current_timestamp,
+    "finish_time" timestamptz
+);
+CREATE index executor_state_index on executors (state);
+CREATE index executor_run_id_index on executors (run_id);
+CREATE index executor_machine_id_index on executors (machine_id);
+
+
+CREATE table "notifications" (
+    "id" serial primary key,
+    "state" int default 1, -- 1 - queued, 10 - sending, 98 - faled, 99 - cancelled, 100 - sent
+    "run_id" int,
+    "board_id" int,
+    "notifier_id" int,
+    "destination" text,
+    "title" text,
+    "data" text,
+    "start_time" timestamptz default current_timestamp,
+    "finish_time" timestamptz
+);
+CREATE index notifications_state_index on notifications (state);
