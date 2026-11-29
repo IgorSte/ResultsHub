@@ -135,7 +135,7 @@
     }
 
 
-    function verbose_duration($seconds)
+    function get_verbose_duration($seconds)
     {
         $text = '';
 
@@ -179,11 +179,16 @@
 
     function parse_comment($string)
     {
-        $jenkins_id_pattern = "/([A-Z]{2,6}-\d{3,6})/";
+        global $conf_jira_base_url;
 
+        require_once('modules/parsedown.php');
+        $Parsedown = new Parsedown();
+        $string = $Parsedown->text($string);
+
+        $jenkins_id_pattern = "/([A-Z]{2,6}-\d{3,6})/";
         $string = preg_replace(
             $jenkins_id_pattern,
-            '<a style="text-decoration: none" target="_blank" href="https://tracker.yandex.ru/$1">$1</a>',
+            '<a style="text-decoration: none" target="_blank" href="'.$conf_jira_base_url.'$1">$1</a>',
             $string);
 
         return $string;

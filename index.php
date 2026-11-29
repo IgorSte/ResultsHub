@@ -2,10 +2,26 @@
     require_once('modules/config.php');
     require_once('modules/general.php');
     require_once('modules/render.php');
+
+    $board_id = 0;
+    $head_title = 'ResultsHub';
+    
+    if (isset($_GET['board_id'])) {
+        $board_id = $_GET['board_id'];
+        $board = $db->get_one('SELECT name from boards where id = $1', [$board_id]);
+        if ($board) $head_title = "{$board['name']} - {$head_title}";
+    }
+    elseif (isset($_GET['machines'])) {
+        $head_title = "Machines - {$head_title}";
+    }
+    elseif (isset($_GET['sets'])) {
+        $head_title = "Sets - {$head_title}";
+    }
 ?>
 <!doctype html>
 <html lang="en">
 	<head>
+        <title><?= $head_title ?></title>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         
@@ -30,10 +46,9 @@
     
             <main class="px-4 mx-4">                    
                 <div class="row">
-                    <div class="container-fluid px-4">
+                    <div class="main-container container-fluid px-4">
 
                         <?php
-                            $board_id = 0;
                             if (isset($_GET['board_id'])) require_once('board.php');
                             elseif (isset($_GET['machines'])) require_once('machines.php');
                             elseif (isset($_GET['sets'])) require_once('sets.php');

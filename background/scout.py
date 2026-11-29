@@ -1,10 +1,11 @@
 import argparse
 import json
-from datetime import timedelta
+from datetime import datetime, timezone, timedelta
 from general import (
     db,
     db_results,
     scout_log,
+    queue_notification,
 )
 
 # parsers registry
@@ -18,13 +19,14 @@ def get_parser_class(name: str):
 
 SCOUT_TIMEOUT = 1200
 scout_state = db.get_one('SELECT * from scout where id = 0', ())
+now = datetime.now(timezone.utc)
 
 if scout_state['start_time'] < scout_state['end_time'] and \
-    scout_state['end_time'] - scout_state['start_time'] < timedelta(seconds=SCOUT_TIMEOUT):
+    now - scout_state['start_time'] < timedelta(seconds=SCOUT_TIMEOUT):
     scout_log.debug('Scout iteration is already running')
 else:
     scout_log.debug('Starting new iteration')
-    scout_state = db.get_one('UPDATE scout set start_time = now() where id = 0', ())
+    scout_state = db.query('UPDATE scout set start_time = now() where id = 0', ())
 
     # reading credentials
     parser = argparse.ArgumentParser(description="Scout")
@@ -84,10 +86,22 @@ else:
                                 result_id = existent_results[0]['id']
                                 scout_log.debug(f'Result {result_id} is already added in the DB')
 
-                            db_results.insert(f"""INSERT into "associations" ("result_id", "run_id") values ({result_id}, {run["id"]});""", ())
+                            associations = db_results.get_all(f"SELECT * FROM associations WHERE result_id = {result_id} and run_id = {run["id"]}", ())
+                            if not associations:
+                                db_results.insert(f"""INSERT into "associations" ("result_id", "run_id") values ({result_id}, {run["id"]});""", ())
+
+                                if queue_notification(run["id"], data, credentials['external_ip']):
+                                    scout_log.debug(f'Notificaion queued for the run ID {run["id"]}.')
+                            else:
+                                scout_log.debug(f'Result {result_id} is already associated with the run ID {run["id"]}.')
+
+                            db.update(f"""UPDATE runs SET "update_time" = now() WHERE "id" = {run["id"]}""", ())
+                        else:
+                            scout_log.info(f'No result found for the job {data['full_url']}')
                     else:
                         in_progress = True
                         in_progress_url = data['in_progress_url']
+                        scout_log.info(f'Job {data['full_url']} is in progress')
 
                 db.update(f"""UPDATE runs SET
                         "scout_last_build_checked" = {last_build_checked},
@@ -98,4 +112,6 @@ else:
         else:
             scout_log.warning(f"Not able to find parser for the run {run["name"]}")
 
-    scout_state = db.get_one('UPDATE scout set end_time = now() where id = 0', ())
+    scout_state = db.query('UPDATE scout set end_time = now() where id = 0', ())
+
+scout_log.info('Done')

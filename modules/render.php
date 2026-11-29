@@ -1,4 +1,60 @@
 <?php
+    # -- 1 - queued, 10 - starting, 20 - running, 30 - processing, 90 - stopping, 98 - failed, 99 - stopped, 100 - done
+    $executor_states_verbose = [
+        0 => 'unknown', 
+        1 => 'queued',
+        2 => 'queued',
+        3 => 'queued',
+        4 => 'queued',
+        5 => 'queued',
+        6 => 'queued',
+        7 => 'queued',
+        8 => 'queued',
+        9 => 'queued',
+        10 => 'starting',
+        20 => 'running',
+        30 => 'processing',
+        90 => 'stopping',
+        98 => 'crashed',
+        99 => 'stopped',
+        100 => 'done'];
+
+    $notification_states_verbose = [
+        0 => 'unknown', 
+        1 => 'queued',
+        2 => 'queued',
+        3 => 'queued',
+        4 => 'queued',
+        5 => 'queued',
+        6 => 'queued',
+        7 => 'queued',
+        8 => 'queued',
+        9 => 'queued',
+        10 => 'sending',
+        98 => 'faled',
+        99 => 'cancelled',
+        100 => 'sent'];
+
+    $state_colors = [
+        0 => '',
+        1 => 'background-color: #a9cafb',
+        2 => 'background-color: #a9cafb',
+        3 => 'background-color: #a9cafb',
+        4 => 'background-color: #a9cafb',
+        5 => 'background-color: #a9cafb',
+        6 => 'background-color: #a9cafb',
+        7 => 'background-color: #a9cafb',
+        8 => 'background-color: #a9cafb',
+        9 => 'background-color: #a9cafb',
+        10 => 'background-color: #a9fbbb',
+        20 => 'background-color: #a9fbbb',
+        30 => 'background-color: #a9fbbb',
+        90 => 'background-color: #d7d7d7',
+        98 => 'background-color: #b82121; color: white',
+        99 => 'background-color: #939393; color: white',
+        100 => 'background-color: #219f3c; color: white'];
+
+        
     function render_tags($tags_line)
     {
         $tags_html = '';
@@ -25,46 +81,36 @@
     }
 
 
-    function render_inprogress_block($executor_id)
+    function render_inprogress_block($executor_id, $print_run = true, $print_machine = true)
     {
         global $db;
+        global $executor_states_verbose;
+        global $state_colors;
+
         $executor = $db->get_one("SELECT e.*, m.name as machine_name, s.name as set_name, r.name as run_name
             from executors as e, machines as m, sets as s, runs as r where e.id = $executor_id and m.id = e.machine_id and s.id = e.set_id and r.id = e.run_id");
 
         # -- 1 - queued, 10 - starting, 20 - running, 30 - processing, 90 - stopping, 99 - stopped, 100 - done
-        $states_verbose = [
-            0 => 'unknown', 
-            1 => 'queued',
-            10 => 'starting',
-            20 => 'running',
-            30 => 'processing',
-            90 => 'stopping',
-            99 => 'stopped',
-            100 => 'done'];
-        $states_color = [
-            0 => '',
-            1 => 'background-color: #a9cafb',
-            10 => 'background-color: #a9fbbb',
-            20 => 'background-color: #198754; color: white;',
-            30 => 'background-color: #a9fbbb',
-            90 => 'background-color: #fba9a9',
-            99 => '',
-            100 => ''];
-        $state_verbose = $states_verbose[$executor['state']];
-        $state_color = $states_color[$executor['state']];
+        
+        $state_verbose = $executor_states_verbose[$executor['state']];
+        $state_color = $state_colors[$executor['state']];
 
         $view_log = '';
         if ($executor['log_file_path'])
             $view_log = '| <a href="api/executor_log/'.$executor['id'].'" target="_blank">View Log</a>';
 
         $html = <<<HTML
-            <tr id="run_progress_tr_{$executor['run_id']}" class="small text-muted">
-                <td></td>
-                <td colspan=7>
-                    State: <span class="data-badge" style="{$state_color}">{$state_verbose}</span>
-                    | Run: <span class="data-badge">{$executor['run_name']}</span>
-                    Machine: <span class="data-badge">{$executor['machine_name']}</span>
-                    Set: <span class="data-badge">{$executor['set_name']}</span> $view_log</td>
+            <tr id="run_progress_tr_{$executor['run_id']}" class="small text-muted progress-tr">
+                <!-- <td></td> -->
+                <td colspan=8>
+                    State: <span class="data-badge" style="{$state_color}">{$state_verbose}</span>&nbsp;|&nbsp;
+        HTML; 
+        
+        if ($print_run) $html .= 'Run: <span class="data-badge">'.$executor['run_name'].'</span>';
+        if ($print_machine) $html .= 'Machine: <span class="data-badge">'.$executor['machine_name'].'</span>';
+
+        $html .= <<<HTML
+            Set: <span class="data-badge">{$executor['set_name']}</span> $view_log</td>
             </tr>
         HTML;
 
@@ -90,9 +136,10 @@
             $passrate_style = 'style="color: '.$passrate_color.'; background: '.$passrate_backgroundColor.'"';
             
             $duration = $results[0]['duration_sec'];
-            $duration_text = verbose_duration($duration);
+            $duration_text = get_verbose_duration($duration);
 
-            $age_text = verbose_duration(time() - (strtotime($results[0]['start_time']) + $results[0]['duration_sec']));
+            $finish_time = strtotime($results[0]['start_time']) + $results[0]['duration_sec'];
+            $age_text = get_verbose_duration(time() - $finish_time);
             
             $total_diff = '';
             $passrate_diff = '';
@@ -112,7 +159,7 @@
 
                 $duration_1 = $results[1]['duration_sec'];
                 if ($duration - $duration_1 != 0) {
-                    $duration_diff = verbose_duration(abs($duration - $duration_1));
+                    $duration_diff = get_verbose_duration(abs($duration - $duration_1));
                     if ($duration > $duration_1) $duration_diff = '+'.$duration_diff;
                     if ($duration < $duration_1) $duration_diff = '-'.$duration_diff;
                 }
@@ -134,6 +181,7 @@
             $duration_text = '';
             $duration_diff = '';
             
+            $finish_time = '';
             $age_text = '';
 
             $stats = ["total" => 0, "passed" => 0, "skipped" => 0, "duration" => 0];
@@ -144,8 +192,10 @@
 
         if ($run['mode'] == 0)
             $action_button = '
-                <button onclick="run_refresh('.$run['id'].')" class="btn btn-outline-primary btn-sm rounded-circle p-1" style="width: 36px; height: 36px;">
-                    <i class="bi bi-arrow-clockwise"></i>
+                <button 
+                    title="Rescan previous results"
+                    onclick="run_refresh('.$run['id'].')" class="btn btn-outline-primary btn-sm rounded-circle p-1" style="width: 36px; height: 36px;">
+                    <i class="bi bi-chevron-double-left"></i>
                 </button>';
         elseif ($run['mode'] == 1) {
 
@@ -153,16 +203,18 @@
             if ($run['executor_id']) {
                 $action_button = '
                     <button 
+                        title="Stop the run"
                         onclick="run_stop('.$run['id'].')" 
                         class="btn btn-outline-danger btn-sm rounded-circle p-1" style="width: 36px; height: 36px;">
                         <i class="bi bi-stop"></i>
                     </button>';
 
-                $inprogress_block = render_inprogress_block($run['executor_id']);
+                $inprogress_block = render_inprogress_block($run['executor_id'], false, true);
             }
             else
                 $action_button = '
                     <button class="btn btn-outline-success btn-sm rounded-circle p-1" style="width: 36px; height: 36px;"
+                        title="Start the run"
                         data-bs-toggle="modal" 
                         data-bs-target="#runStartModal"
                         data-run-id="'.$run['id'].'"
@@ -172,7 +224,9 @@
         }
         elseif ($run['mode'] == 2)
             $action_button = '
-                <button class="btn btn-outline-secondary btn-sm rounded-circle p-1" style="width: 36px; height: 36px;">
+                <button
+                    onclick="alert(\'Not implemented yet\')"
+                    class="btn btn-outline-secondary btn-sm rounded-circle p-1" style="width: 36px; height: 36px;">
                     <i class="bi bi-upload"></i>
                 </button>';
         else
@@ -199,9 +253,16 @@
                             <div class="small text-muted">$tags_html</div>
                         </td>
                         <td class="text-center">
+        HTML;
+
+        if ($full_url) $html .= <<<HTML
                             <a href="{$full_url}" target="_blank">
                                 <span class="passrate-badge" $passrate_style>$passrate%</span>
                             </a>
+                        HTML;
+        else $html .= '<span class="data-badge"></span>';
+
+        $html .= <<<HTML
                             <br><span class="small text-muted">$passrate_diff</span>
                         </td>
                         <td class="text-center">
@@ -213,13 +274,14 @@
                             <br><span class="small text-muted">$duration_diff</span>
                         </td>
                         <td class="text-center"><span class="text-muted small">
-                            <span class="data-badge">$age_text</span>
+                            <span class="data-badge age-badge" data-finish-time="{$finish_time}">$age_text</span>
                         </td>
-                        <td>
-                            <span class="small text-muted">{$run_comment_html}</span>
+                        <td style="padding: 0.5rem !important">
+                            <span class="comment-block small text-muted">{$run_comment_html}</span>
                         </td>
                         <td class="text-end">
                             <button type="button" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;"
+                                title="View run history details"
                                 data-bs-toggle="modal" 
                                 data-bs-target="#runDetailsModal"
                                 data-run-id="{$run['id']}"
@@ -227,6 +289,7 @@
                                 <i class="bi bi-eye"></i>
                             </button>
                             <button type="button" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;"
+                                title="View run history chart"
                                 data-bs-toggle="modal" 
                                 data-bs-target="#runChartModal"
                                 data-run-id="{$run['id']}"
@@ -236,6 +299,7 @@
                             <br>
 
                             <button class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;"
+                                title="Edit the run"
                                 data-bs-toggle="modal" 
                                 data-bs-target="#runEditModal"
                                 data-run-id="{$run['id']}"
@@ -282,6 +346,7 @@
                     </div>
                     <div class="d-flex gap-2">
                         <button class="btn btn-light rounded-pill px-4 py-2 border-0 shadow-sm text-primary" style="background: white;"
+                            title="Add new run to the section"
                             data-bs-toggle="modal" 
                             data-bs-target="#runEditModal"
                             data-run-id="-1"
@@ -299,6 +364,7 @@
                             <i class="bi bi-plus-square-dotted"></i>
                         </button>
                         <button class="btn btn-light rounded-pill px-4 py-2 border-0 shadow-sm text-primary" style="background: white;"
+                            title="Edit the section"
                             data-bs-toggle="modal" 
                             data-bs-target="#sectionEditModal"
                             data-section-id="{$section['id']}"
@@ -312,7 +378,7 @@
                     </div>
                 </div>
                 <div class="px-4 pt-3 pb-1">
-                    <span>{$section_comment_html}</span>
+                    <span class="comment-block">{$section_comment_html}</span>
                 </div>
 
                 <div class="p-3">
@@ -321,10 +387,10 @@
                             <tr>
                                 <th></th>
                                 <th>Name</th>
-                                <th class="text-center">Pass rate</th>
-                                <th class="text-center">Count</th>
-                                <th class="text-center">Duration</th>
-                                <th class="text-center">Age</th>
+                                <th class="text-center data-column">Pass rate</th>
+                                <th class="text-center data-column">Count</th>
+                                <th class="text-center data-column">Duration</th>
+                                <th class="text-center data-column">Age</th>
                                 <th class="text-center comments-column">Comments</th>
                                 <th class="buttons-column"></th>
                             </tr>
@@ -446,7 +512,7 @@
                     $date = new DateTime($result['start_time']);
                     $date_d = $date->format('d M');
                     $date_t = $date->format('H:i');
-                    $duration = verbose_duration($result['duration_sec']);
+                    $duration = get_verbose_duration($result['duration_sec']);
 
                     $html_data .= '
                         <th class="rundetails-cell rundetails-run-link">
@@ -535,7 +601,7 @@
                     $html_data .= '</tr>';
                 }
 
-            $html_data .= '</tbody></table>';
+            $html_data .= '</tbody></table></div>';
 
             if ($stats)
             {
@@ -573,6 +639,221 @@
     }
 
 
+    function render_machine_executors($machine_id)
+    {
+        global $db;
+        global $executor_states_verbose;
+        global $state_colors;
+
+        $max_details_count = 25;
+        $html_data = '';
+
+        $executors = $db->get_all("SELECT
+                e.*,
+                s.name AS set_name,
+                m.name AS machine_name,
+                p.name AS parser_name
+            FROM executors e
+            LEFT JOIN sets s ON s.id = e.set_id
+            LEFT JOIN machines m ON m.id = e.machine_id
+            LEFT JOIN parsers p ON p.id = e.parser_id
+            WHERE e.machine_id = $1
+            ORDER BY e.id DESC;", [$machine_id]);
+
+        if ($executors)
+        {
+            $html_data .= <<<HTML
+                <div id="machine_executors_div_{$machine_id}">
+                    <table class="table-modern table-executors w-100">
+                        <thead>
+                            <tr>
+                                <th class="text-center">ID</th>
+                                <th class="text-center">State</th>
+                                <th class="text-center">Result</th>
+                                <th class="text-center">Log</th>
+                                <th class="text-center">Start Time</th>
+                                <th class="text-center">Finish Time</th>
+                                <th class="text-center">Machine</th>
+                                <th class="text-center">Set</th>
+                                <th class="text-center">Parser</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            HTML;
+
+            foreach (array_slice($executors, 0, $max_details_count) as $executor)
+            {
+                $state_verbose = $executor_states_verbose[$executor['state']];
+                $state_color = $state_colors[$executor['state']];
+
+                $result_link = '<span class="small text-muted">-</span>';
+                if ($executor['result_id'])
+                    $result_link = '<a href="/api/result/'.$executor['result_id'].'" target="_blank">#'.$executor['result_id'].'</a>';
+
+                $log_link = '<span class="small text-muted">-</span>';
+                if ($executor['log_file_path'] || $executor['execution_log'])
+                    $log_link = '<a href="api/executor_log/'.$executor['id'].'" target="_blank" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;" title="View execution log"><i class="bi bi-file-text"></i></a>';
+
+                $start_time = '-';
+                if ($executor['start_time'])
+                {
+                    $date = new DateTime($executor['start_time']);
+                    $start_time = $date->format('d M Y, H:i');
+                }
+
+                $finish_time = '-';
+                if ($executor['finish_time'])
+                {
+                    $date = new DateTime($executor['finish_time']);
+                    $finish_time = $date->format('d M Y, H:i');
+                }
+
+                $machine_name = $executor['machine_name'] ? $executor['machine_name'] : '-';
+                $set_name = $executor['set_name'] ? $executor['set_name'] : '-';
+                $parser_name = $executor['parser_name'] ? $executor['parser_name'] : '-';
+
+                $html_data .= <<<HTML
+                        <tr>
+                            <td class="text-center">
+                                <div class="fw-semibold">#{$executor['id']}</div>
+                            </td>
+                            <td class="text-center">
+                                <span class="data-badge" style="width: 100px; {$state_color}">{$state_verbose}</span>
+                            </td>
+                            <td class="text-center">$result_link</td>
+                            <td class="text-center">$log_link</td>
+                            <td class="text-center">
+                                <div class="small text-muted nowrap">{$start_time}</div>
+                            </td>
+                            <td class="text-center">
+                                <div class="small text-muted nowrap">{$finish_time}</div>
+                            </td>
+                            <td class="text-center"><span class="data-badge">{$machine_name}</span></td>
+                            <td class="text-center"><span class="data-badge">{$set_name}</span></td>
+                            <td class="text-center">
+                                <div class="small text-muted">{$parser_name}</div>
+                            </td>
+                        </tr>
+                HTML;
+            }
+
+            $html_data .= "</tbody></table></div>";
+        }
+        else
+        {
+            $html_data = <<<HTML
+                <div class="p-4 text-center small text-muted">
+                    No executors recorded for this machine yet.
+                </div>
+            HTML;
+        }
+
+        return $html_data;
+    }
+
+
+    function render_notificaions_list()
+    {
+        global $db;
+        global $notification_states_verbose;
+        global $state_colors;
+
+        $max_details_count = 25;
+        $html_data = '';
+
+        $notifications = $db->get_all("SELECT
+                n.*,
+                nr.name AS notifier_name,
+                r.name AS run_name,
+                b.name AS board_name
+            FROM notifications n
+            LEFT JOIN runs r ON r.id = n.run_id
+            LEFT JOIN boards b ON b.id = n.board_id
+            LEFT JOIN notifiers nr ON nr.id = n.notifier_id
+            ORDER BY n.id DESC;", []);
+
+        if ($notifications)
+        {
+            $html_data .= <<<HTML
+                <div id="notifications_div">
+                    <table class="table-modern table-executors w-100">
+                        <thead>
+                            <tr>
+                                <th class="text-center">ID</th>
+                                <th class="text-center">State</th>
+                                <th class="text-center">Method</th>
+                                <th class="text-center">Destination</th>
+                                <th class="text-center">Data</th>
+                                <th class="text-center">Sent Time</th>
+                                <th class="text-center">Board</th>
+                                <th class="text-center">Run</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            HTML;
+
+            foreach (array_slice($notifications, 0, $max_details_count) as $notification)
+            {
+                $state_verbose = $notification_states_verbose[$notification['state']];
+                $state_color = $state_colors[$notification['state']];
+
+                $start_time = '-';
+                if ($notification['start_time'])
+                {
+                    $date = new DateTime($notification['start_time']);
+                    $start_time = $date->format('d M Y, H:i');
+                }
+
+                $finish_time = '-';
+                if ($notification['finish_time'])
+                {
+                    $date = new DateTime($notification['finish_time']);
+                    $finish_time = $date->format('d M Y, H:i');
+                }
+
+                $notifier_name = $notification['notifier_name'] ? $notification['notifier_name'] : '-';
+                $board_name = $notification['board_name'] ? $notification['board_name'] : '-';
+                $run_name = $notification['run_name'] ? $notification['run_name'] : '-';
+
+                $notification_link = '<span class="small text-muted">-</span>';
+                if ($notification['data'])
+                    $notification_link = '<a href="api/notification/'.$notification['id'].'" target="_blank" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;" title="View execution log"><i class="bi bi-file-text"></i></a>';
+
+                $html_data .= <<<HTML
+                        <tr>
+                            <td class="text-center">
+                                <div class="fw-semibold">#{$notification['id']}</div>
+                            </td>
+                            <td class="text-center">
+                                <span class="data-badge" style="width: 100px; {$state_color}">{$state_verbose}</span>
+                            </td>
+                            <td class="text-center"><span class="data-badge">{$notifier_name}</span></td>
+                            <td class="text-center"><span class="data-badge">{$notification['destination']}</span></td>
+                            <td class="text-center">$notification_link</td>
+                            <td class="text-center">
+                                <div class="small text-muted nowrap">{$finish_time}</div>
+                            </td>
+                            <td class="text-center"><a href="/?board_id={$notification['board_id']}" class="data-badge">{$board_name}</span></td>
+                            <td class="text-center"><span class="data-badge">{$run_name}</span></td>
+                        </tr>
+                HTML;
+            }
+
+            $html_data .= "</tbody></table></div>";
+        }
+        else
+        {
+            $html_data = <<<HTML
+                <div class="p-4 text-center small text-muted">
+                    No notificaions recorded yet.
+                </div>
+            HTML;
+        }
+
+        return $html_data;
+    }
+
+
     function render_machines()
     {
         global $db;
@@ -591,7 +872,7 @@
             $section['id'] = $board['id'];
             $section['name'] = $board['project_name'].' / '.$board['board_name'];
             $section['comment'] = '';
-            $section['color'] = '#cccccc';
+            $section['color'] = '#f1f1f1';
 
             $section_style = 'style="background: linear-gradient(135deg, #ffffff 0%, '.$section['color'].' 100%);"';
 
@@ -663,7 +944,7 @@
 
         $inprogress_block = '';
         if ($machine['executor_id']) {
-            $inprogress_block = render_inprogress_block($machine['executor_id']);
+            $inprogress_block = render_inprogress_block($machine['executor_id'], true, false);
         }
 
         $machine_name = escape_string($machine['name']);
@@ -687,10 +968,19 @@
                     <div class="small text-muted">{$machine['executor_id']}</div>
                 </td>
                 <td>
-                    <span class="small text-muted">{$machine_comment_html}</span>
+                    <span class="comment-block small text-muted">{$machine_comment_html}</span>
                 </td>
                 <td class="text-end">
                     <button type="button" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;"
+                        title="View executors related to the machine"
+                        data-bs-toggle="modal" 
+                        data-bs-target="#machineExecutorsModal"
+                        data-machine-id="{$machine['id']}"
+                        data-machine-name="{$machine_name}">
+                        <i class="bi bi-eye"></i>
+                    </button>
+                    <button type="button" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;"
+                        title="Edit the machine"
                         data-bs-toggle="modal" 
                         data-bs-target="#machineEditModal"
                         data-machine-id="{$machine['id']}"
@@ -719,7 +1009,7 @@
         $section['id'] = 1;
         $section['name'] = 'Test sets';
         $section['comment'] = '';
-        $section['color'] = '#cccccc';
+        $section['color'] = '#f1f1f1';
 
         $section_style = 'style="background: linear-gradient(135deg, #ffffff 0%, '.$section['color'].' 100%);"';
 
@@ -813,10 +1103,11 @@
                     <div class="small text-muted">{$set['parser_name']}</div>
                 </td>
                 <td>
-                    <span class="small text-muted">{$set_comment_html}</span>
+                    <span class="comment-block small text-muted">{$set_comment_html}</span>
                 </td>
                 <td class="text-end">
                     <button type="button" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;"
+                        title="Edit the set"
                         data-bs-toggle="modal" 
                         data-bs-target="#setEditModal"
                         data-set-id="{$set['id']}"
