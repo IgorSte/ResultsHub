@@ -120,6 +120,8 @@ function init_buttons()
             else title = 'Editing Project: ' + name;
             document.getElementById('project-edit-title').textContent = title;
             document.getElementById('project-edit-id').value = id;
+            if (id == -1) document.getElementById('project-edit-id-verbose').innerHTML = 'not set yet';
+            else document.getElementById('project-edit-id-verbose').innerHTML = id;
             document.getElementById('project-edit-name').value = name;
             document.getElementById('project-edit-project').value = project_id;
         });
@@ -156,6 +158,8 @@ function init_buttons()
 
             document.getElementById('board-edit-title').textContent = title;
             document.getElementById('board-edit-id').value = id;
+            if (id == -1) document.getElementById('board-edit-id-verbose').innerHTML = 'not set yet';
+            else document.getElementById('board-edit-id-verbose').innerHTML = id;
             document.getElementById('board-edit-name').value = name;
             document.getElementById('board-edit-comment').value = comment;
             document.getElementById('board-edit-project').value = project_id;
@@ -190,6 +194,8 @@ function init_buttons()
             
             document.getElementById('section-edit-title').textContent = title;
             document.getElementById('section-edit-id').value = id;
+            if (id == -1) document.getElementById('section-edit-id-verbose').innerHTML = 'not set yet';
+            else document.getElementById('section-edit-id-verbose').innerHTML = id;
             document.getElementById('section-edit-board-id').value = board_id;
             document.getElementById('section-edit-name').value = name;
             document.getElementById('section-edit-comment').value = comment;
@@ -218,6 +224,8 @@ function init_buttons()
             
             document.getElementById('set-edit-title').textContent = title;
             document.getElementById('set-edit-id').value = id;
+            if (id == -1) document.getElementById('set-edit-id-verbose').innerHTML = 'not set yet';
+            else document.getElementById('set-edit-id-verbose').innerHTML = id;
             document.getElementById('set-edit-name').value = name;
             document.getElementById('set-edit-parser').value = parser_id;
             document.getElementById('set-edit-comment').value = comment;
@@ -253,6 +261,8 @@ function init_buttons()
             
             document.getElementById('machine-edit-title').textContent = title;
             document.getElementById('machine-edit-id').value = id;
+            if (id == -1) document.getElementById('machine-edit-id-verbose').innerHTML = 'not set yet';
+            else document.getElementById('machine-edit-id-verbose').innerHTML = id;
             document.getElementById('machine-edit-name').value = name;
             document.getElementById('machine-edit-board-id').value = board_id;
             document.getElementById('machine-edit-board').value = board_id;
@@ -354,6 +364,8 @@ function init_buttons()
             
             document.getElementById('run-edit-title').textContent = title;
             document.getElementById('run-edit-id').value = id;
+            if (id == -1) document.getElementById('run-edit-id-verbose').innerHTML = 'not set yet';
+            else document.getElementById('run-edit-id-verbose').innerHTML = id;
             document.getElementById('run-edit-name').value = name;
             document.getElementById('run-edit-section-id').value = section_id;
             document.getElementById('run-edit-tags').value = tags;
@@ -560,11 +572,23 @@ function board_edit_save(do_delete = false)
 }
 
 
+var board_update_previous_time = Math.floor(Date.now() / 1000);
 function board_get_data_update(id)
 {   
-    fetch(`api/board_update/${id}`)
+    fetch(`api/board_update/${id}`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                previous_time: board_update_previous_time
+            })
+        })
         .then(response => response.json())
         .then(data => {
+            board_update_previous_time = Math.floor(Date.now() / 1000);
+            
             if (data.success) {
                 if (data.data) {
                     showInfo('Data updated')

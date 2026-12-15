@@ -633,6 +633,11 @@ body {
     color: #94a3b8;
 }
 
+.rundetails-result.rundetails-broken .rundetails-result-content {
+    background: #f8fafc;
+    color: #f59e0b;
+}
+
 .rundetails-result.rundetails-flaky .rundetails-result-content {
     background: #fffbeb;
     color: #f59e0b;
@@ -882,4 +887,8 @@ body {
 .comment-block * {
     margin: 0;
     padding: 0;
+}
+
+a {
+    text-decoration: none !important;
 }
