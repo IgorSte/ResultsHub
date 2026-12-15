@@ -17,6 +17,7 @@ CREATE table "results" (
     "tests_passed" int,
     "tests_skipped" int,
     "tests_failed" int,
+    "tests_broken" int,
 
     "execution_log" text,
     "additional_data" text,
@@ -44,7 +45,7 @@ CREATE table "tests" (
     "name" text,
     "description" text default null,
     "script_path" text default null, -- test-case script path
-    "state" int, -- 0: failed, 1: passed, 2: skipped, -1: unknown
+    "state" int, -- 0: failed, 1: passed, 2: skipped, 3: broken, -1: unknown
     "full_url" text,
     "failure_reason" text default null,
     "duration_sec" int,

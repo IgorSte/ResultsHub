@@ -38,6 +38,7 @@ class AllureLocal:
         tests_passed = 0
         tests_skipped = 0
         tests_failed = 0
+        tests_broken = 0
 
         tests_data = []
         for suite in allure_data['children']:
@@ -58,6 +59,8 @@ class AllureLocal:
                     tests_skipped += 1
                 elif test['status'] == 'failed':
                     tests_failed += 1
+                elif test['status'] == 'broken':
+                    tests_broken += 1
 
                 if 'trace' in test:
                     test_data['failure_reason'] = test['trace']
@@ -69,7 +72,7 @@ class AllureLocal:
 
                 tests_data.append(test_data)
 
-        tests_total = tests_passed + tests_skipped + tests_failed
+        tests_total = tests_passed + tests_skipped + tests_failed + tests_broken
         if set_end_time == 0:
             set_start_time = 0
 
@@ -87,6 +90,7 @@ class AllureLocal:
             "tests_passed": tests_passed,
             "tests_skipped": tests_skipped,
             "tests_failed": tests_failed,
+            "tests_broken": tests_broken,
 
             "start_time": set_start_time,
             "duration_sec": set_end_time - set_start_time,
@@ -104,4 +108,6 @@ class AllureLocal:
                 return 1
             if state == 'skipped':
                 return 2
+            if state == 'broken':
+                return 3
             return -1

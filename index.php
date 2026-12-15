@@ -29,6 +29,7 @@
 		<link href="modules/styles.css" rel="stylesheet">
 		<link href="static/bootstrap/css/bootstrap.min.css" rel="stylesheet">
 		<link href="static/bootstrap/css/bootstrap-icons.min.css" rel="stylesheet">
+        <link href="fonts/inter.css" rel="stylesheet">
 		<script src="static/bootstrap/js/popper.min.js"></script>
 		<script src="static/bootstrap/js/bootstrap.bundle.min.js"></script>
 		<script src="static/jquery.min.js"></script>
@@ -38,7 +39,6 @@
 		<script src="static/hammer.js"></script>
 		<script src="static/toastr.js"></script>
         <script src="static/sortable.min.js"></script>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
     </head>
     <body>
         <div class="container-fluid">
