@@ -182,13 +182,24 @@
         global $conf_jira_base_url;
 
         require_once('modules/parsedown.php');
-        $Parsedown = new Parsedown();
+        require_once('modules/parsedownextra.php');
+        $Parsedown = new ParsedownExtra();
         $string = $Parsedown->text($string);
 
         $jenkins_id_pattern = "/([A-Z]{2,6}-\d{3,6})/";
         $string = preg_replace(
             $jenkins_id_pattern,
-            '<a style="text-decoration: none" target="_blank" href="'.$conf_jira_base_url.'$1">$1</a>',
+            '<a target="_blank" href="'.$conf_jira_base_url.'$1">$1</a>',
+            $string);
+
+        $string = preg_replace(
+            "/<(th|td)>/",
+            '<$1 style="border: 1px solid #cccccc !important; padding: 2px 10px !important;">',
+            $string);
+
+        $string = preg_replace(
+            "/<a href=/",
+            '<a target="_blank" href=',
             $string);
 
         return $string;
@@ -218,6 +229,7 @@
                 $result['tests_passed'] = 0;
                 $result['tests_skipped'] = 0;
                 $result['tests_failed'] = 0;
+                $result['tests_broken'] = 0;
                 $result['duration_sec'] = 0;
 
                 $tests = $db_results->get_all("SELECT * from tests where result_id = $1 order by id asc", [$result['id']]);
@@ -230,6 +242,7 @@
                         if ($test['state'] == 0) $result['tests_failed']++;
                         elseif ($test['state'] == 1) $result['tests_passed']++;
                         elseif ($test['state'] == 2) $result['tests_skipped']++;
+                        elseif ($test['state'] == 3) $result['tests_broken']++;
                         $result['duration_sec'] += $test['duration_sec'];
                     }
                 }

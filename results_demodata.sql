@@ -1,13 +1,13 @@
-INSERT into "results" ("name", "parser_id", "scout_base_url", "full_url", "start_time", "duration_sec", "tests_total", "tests_passed", "tests_failed", "tests_skipped") values
-    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-11 14:30:00', 60, 3, 2, 1, 0),
-    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-11 14:30:00', 60, 3, 2, 1, 0),
-    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-11 14:30:00', 60, 3, 2, 1, 0),
-    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-12 14:30:00', 60, 3, 2, 1, 0),
-    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-13 14:30:00', 60, 3, 2, 1, 0),
-    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-14 14:30:00', 500, 10, 8, 2, 0),
-    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/101/', '2026-03-15 14:30:00', 5000, 15, 14, 1, 0),
-    ('Demo test run 2', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/10/', '2026-03-15 14:30:00', 510, 10, 9, 1, 0),
-    ('Demo test run 2', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/10/', '2026-03-15 14:30:00', 1357, 10, 9, 0, 1);
+INSERT into "results" ("name", "parser_id", "scout_base_url", "full_url", "start_time", "duration_sec", "tests_total", "tests_passed", "tests_failed", "tests_skipped", "tests_broken") values
+    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-11 14:30:00', 60, 3, 2, 1, 0, 0),
+    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-11 14:30:00', 60, 3, 1, 1, 0, 1),
+    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-11 14:30:00', 60, 3, 2, 1, 0, 0),
+    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-12 14:30:00', 60, 3, 2, 1, 0, 0),
+    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-13 14:30:00', 60, 3, 2, 1, 0, 0),
+    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/100/', '2026-03-14 14:30:00', 500, 10, 8, 2, 0, 0),
+    ('Demo test run', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/101/', '2026-03-15 14:30:00', 5000, 15, 14, 1, 0, 0),
+    ('Demo test run 2', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/10/', '2026-03-15 14:30:00', 510, 10, 9, 1, 0, 0),
+    ('Demo test run 2', 0, 'http://jenkins.local/Demo/', 'http://jenkins.local/Demo/10/', '2026-03-15 14:30:00', 1357, 10, 9, 0, 1, 0);
 
 
 INSERT into "associations" ("result_id", "run_id") values
