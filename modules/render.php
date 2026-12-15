@@ -60,7 +60,8 @@
         $tags_html = '';
         if ($tags_line)
         {
-            $tags = explode(',', $tags_line);
+            // $tags = explode(',', $tags_line);
+            $tags = preg_split('/,|\s+/', $tags_line);
             foreach ($tags as $tag)
             {
                 $tags_html .= '<span class="tag-badge">'.$tag.'</span>';
@@ -81,7 +82,33 @@
     }
 
 
-    function render_inprogress_block($executor_id, $print_run = true, $print_machine = true)
+    function render_scout_inprogress_block($run)
+    {   
+        $view_log = '';
+        if ($run['scout_run_in_progress_url'])
+            $view_log = "&nbsp;| <a href=\"{$run['scout_run_in_progress_url']}\" target=\"_blank\">Job URL</a>";
+
+        $view_results = '';
+        if ($run['scout_run_in_progress_results'])
+            $view_results = "&nbsp;| <a href=\"{$run['scout_run_in_progress_results']}\" target=\"_blank\">Current results</a>";
+
+        $progress_age = '';
+        if ($run['scout_run_in_progress_start_time']) {
+            $start_time = strtotime($run['scout_run_in_progress_start_time']);
+            $progress_age = '&nbsp;| started <span class="data-badge age-badge">'.get_verbose_duration(time() - $start_time).'</span> ago';
+        }
+
+        $html = <<<HTML
+            <tr id="run_progress_tr_{$run['id']}" class="small text-muted progress-tr">
+                <td colspan=8>
+                    <span class="data-badge">in progress</span>{$progress_age}{$view_log}{$view_results}
+        HTML;
+
+        return $html;
+    }
+
+
+    function render_executor_inprogress_block($executor_id, $print_run = true, $print_machine = true)
     {
         global $db;
         global $executor_states_verbose;
@@ -190,13 +217,17 @@
         $inprogress_block = '';
         $action_button = '';
 
-        if ($run['mode'] == 0)
+        if ($run['mode'] == 0) {
             $action_button = '
                 <button 
                     title="Rescan previous results"
                     onclick="run_refresh('.$run['id'].')" class="btn btn-outline-primary btn-sm rounded-circle p-1" style="width: 36px; height: 36px;">
                     <i class="bi bi-chevron-double-left"></i>
                 </button>';
+
+                if ($run['scout_run_in_progress'] == 't')
+                    $inprogress_block = render_scout_inprogress_block($run);
+        }
         elseif ($run['mode'] == 1) {
 
             // when the run is in progress
@@ -209,7 +240,7 @@
                         <i class="bi bi-stop"></i>
                     </button>';
 
-                $inprogress_block = render_inprogress_block($run['executor_id'], false, true);
+                $inprogress_block = render_executor_inprogress_block($run['executor_id'], false, true);
             }
             else
                 $action_button = '
@@ -387,11 +418,11 @@
                             <tr>
                                 <th></th>
                                 <th>Name</th>
-                                <th class="text-center data-column">Pass rate</th>
-                                <th class="text-center data-column">Count</th>
+                                <th class="text-center data-column">Result</th>
+                                <th class="text-center data-column">Tests</th>
                                 <th class="text-center data-column">Duration</th>
                                 <th class="text-center data-column">Age</th>
-                                <th class="text-center comments-column">Comments</th>
+                                <th class="text-center comments-column">Comment</th>
                                 <th class="buttons-column"></th>
                             </tr>
                         </thead>
@@ -464,7 +495,13 @@
             foreach ($results as $result)
             {
                 if (!$stats)
-                    $stats = ["total" => $result['tests_total'], "passed" => $result['tests_passed'], "failed" => $result['tests_failed'], "skipped" => $result['tests_skipped']];
+                    $stats = [
+                        "total" => $result['tests_total'], 
+                        "passed" => $result['tests_passed'], 
+                        "failed" => $result['tests_failed'], 
+                        "skipped" => $result['tests_skipped'],
+                        "broken" => $result['tests_broken']
+                    ];
 
                 $results_list[] = [
                     "id" => $result['id'], 
@@ -510,6 +547,9 @@
                 foreach ($results_list as $result)
                 {
                     $date = new DateTime($result['start_time']);
+                    $tz = date_default_timezone_get(); 
+                    $date->setTimezone(new DateTimeZone($tz));
+
                     $date_d = $date->format('d M');
                     $date_t = $date->format('H:i');
                     $duration = get_verbose_duration($result['duration_sec']);
@@ -596,6 +636,18 @@
                                     </a>
                                 </td>';
                         }
+
+                        if ($state == 3)
+                        {
+                            $html_data .= '
+                                <td class="rundetails-cell rundetails-result rundetails-broken">
+                                    <a href="'.$full_url.'" target="_blank">
+                                        <div class="rundetails-result-content">
+                                            <i class="bi bi-x-circle-fill"></i>
+                                        </div>
+                                    </a>
+                                </td>';
+                        }
                     }
                     
                     $html_data .= '</tr>';
@@ -622,6 +674,10 @@
                             <span class="rundetails-stat">
                                 <i class="bi bi-x-circle text-danger"></i>
                                 failed: {$stats['failed']}
+                            </span>
+                            <span class="rundetails-stat">
+                                <i class="bi bi-x-circle text-warning"></i>
+                                broken: {$stats['broken']}
                             </span>
                             <span class="rundetails-stat">
                                 <i class="bi bi-skip-forward text-secondary"></i>
@@ -698,6 +754,9 @@
                 if ($executor['start_time'])
                 {
                     $date = new DateTime($executor['start_time']);
+                    $tz = date_default_timezone_get(); 
+                    $date->setTimezone(new DateTimeZone($tz));
+
                     $start_time = $date->format('d M Y, H:i');
                 }
 
@@ -705,6 +764,9 @@
                 if ($executor['finish_time'])
                 {
                     $date = new DateTime($executor['finish_time']);
+                    $tz = date_default_timezone_get(); 
+                    $date->setTimezone(new DateTimeZone($tz));
+                    
                     $finish_time = $date->format('d M Y, H:i');
                 }
 
@@ -801,6 +863,9 @@
                 if ($notification['start_time'])
                 {
                     $date = new DateTime($notification['start_time']);
+                    $tz = date_default_timezone_get(); 
+                    $date->setTimezone(new DateTimeZone($tz));
+
                     $start_time = $date->format('d M Y, H:i');
                 }
 
@@ -808,6 +873,9 @@
                 if ($notification['finish_time'])
                 {
                     $date = new DateTime($notification['finish_time']);
+                    $tz = date_default_timezone_get(); 
+                    $date->setTimezone(new DateTimeZone($tz));
+
                     $finish_time = $date->format('d M Y, H:i');
                 }
 
@@ -944,7 +1012,7 @@
 
         $inprogress_block = '';
         if ($machine['executor_id']) {
-            $inprogress_block = render_inprogress_block($machine['executor_id'], true, false);
+            $inprogress_block = render_executor_inprogress_block($machine['executor_id'], true, false);
         }
 
         $machine_name = escape_string($machine['name']);
@@ -1162,9 +1230,10 @@
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
                     
                     <link rel="icon" type="image/png" href="/icon.png">
-                    <link href="/static/styles.css" rel="stylesheet">
+                    <link href="/modules/styles.css" rel="stylesheet">
                     <link href="/static/bootstrap/css/bootstrap.min.css" rel="stylesheet">
                     <link href="/static/bootstrap/css/bootstrap-icons.min.css" rel="stylesheet">
+                    <link href="/fonts/inter.css" rel="stylesheet">
                     <script src="/static/bootstrap/js/popper.min.js"></script>
                     <script src="/static/bootstrap/js/bootstrap.bundle.min.js"></script>
                     <script src="/static/jquery.min.js"></script>
@@ -1173,7 +1242,6 @@
                     <script src="/static/chartjs-plugin-zoom.min.js"></script>
                     <script src="/static/hammer.js"></script>
                     <script src="/static/toastr.js"></script>
-                    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
                     <style>
                         html, body {
                             margin: 0;

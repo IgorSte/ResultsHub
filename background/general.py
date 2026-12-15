@@ -7,6 +7,7 @@ import requests
 import config
 import html
 import os
+import re
 from config import (
     CONF_TIMEZONE,
 )
@@ -27,7 +28,7 @@ class Database:
     def query(self, sql, params):
         self._cursor.execute(sql, params)
         result = self._cursor.rowcount
-        return self._cursor.rowcount
+        return result
 
     def update(self, sql, params):
         self._cursor.execute(sql, params)
@@ -70,6 +71,7 @@ class Database:
                     "tests_passed",
                     "tests_skipped",
                     "tests_failed",
+                    "tests_broken",
                     "is_stored_locally"
                 )
             values
@@ -85,6 +87,7 @@ class Database:
                     {data['tests_passed']},
                     {data['tests_skipped']},
                     {data['tests_failed']},
+                    {data['tests_broken']},
                     {data['is_stored_locally']}
             ) RETURNING id"""
         , (), True)
@@ -311,60 +314,85 @@ def build_notification_html(board, results_data, passrate, threshold, external_i
     with open('notifiers/email.html', "r", encoding="utf-8") as f:
         email_html = f.read()
 
-    email_html = email_html.replace('{passrate_color_front}', passrate_color_front)
-    email_html = email_html.replace('{passrate_color_back}', passrate_color_back)
-    email_html = email_html.replace('{passrate}', passrate)
-    email_html = email_html.replace('{threshold}', threshold)
+    email_html = email_html.replace('{passrate_color_front}',  str(passrate_color_front))
+    email_html = email_html.replace('{passrate_color_back}',  str(passrate_color_back))
+    email_html = email_html.replace('{passrate}', str(passrate))
+    email_html = email_html.replace('{threshold}',  str(threshold))
     email_html = email_html.replace('{run_name}', esc(board["run_name"]))
-    email_html = email_html.replace('{external_ip}', external_ip)
-    email_html = email_html.replace('{board_id}', board["id"])
+    email_html = email_html.replace('{external_ip}',  str(external_ip))
+    email_html = email_html.replace('{board_id}',  str(board["id"]))
     email_html = email_html.replace('{board_name}', esc(board["name"]))
     email_html = email_html.replace('{board_section_name}', esc(board["section_name"]))
     email_html = email_html.replace('{results_data_name}', esc(results_data["name"]))
-    email_html = email_html.replace('{start_time}', start_time)
-    email_html = email_html.replace('{duration}', duration)
-    email_html = email_html.replace('{passrate_width}', max(passrate, 1))
-    email_html = email_html.replace('{tests_total}', results_data["tests_total"])
-    email_html = email_html.replace('{tests_passed}', results_data["tests_passed"])
-    email_html = email_html.replace('{tests_failed}', results_data["tests_failed"])
-    email_html = email_html.replace('{tests_skipped}', results_data["tests_skipped"])
-    email_html = email_html.replace('{failed_section}', failed_section)
-    email_html = email_html.replace('{report_button}', report_button)
+    email_html = email_html.replace('{start_time}',  str(start_time))
+    email_html = email_html.replace('{duration}',  str(duration))
+    email_html = email_html.replace('{passrate_width}',  str(max(passrate, 1)))
+    email_html = email_html.replace('{tests_total}',  str(results_data["tests_total"]))
+    email_html = email_html.replace('{tests_passed}',  str(results_data["tests_passed"]))
+    email_html = email_html.replace('{tests_failed}',  str(results_data["tests_failed"]))
+    email_html = email_html.replace('{tests_broken}',  str(results_data["tests_broken"]))
+    email_html = email_html.replace('{tests_skipped}',  str(results_data["tests_skipped"]))
+    email_html = email_html.replace('{failed_section}',  str(failed_section))
+    email_html = email_html.replace('{report_button}',  str(report_button))
 
     return email_html
 
 
 def queue_notification(run_id, results_data, external_ip):
-    passrate = calculate_passrate(results_data['tests_total'], results_data['tests_passed'], results_data['tests_skipped'])
+    board = db.get_one(f'SELECT b.*, r.name as run_name, r.test_filter as test_filter, s.name as section_name from boards as b, sections as s, runs as r where r.id = {run_id} and r.section_id = s.id and s.board_id = b.id', ())
 
-    board = db.get_one(f'SELECT b.*, r.name as run_name, s.name as section_name from boards as b, sections as s, runs as r where r.id = {run_id} and r.section_id = s.id and s.board_id = b.id', ())
+    # applying test_filter if it is set
+    if board['test_filter'] and len(board['test_filter']) > 0:
+        results_data['tests_total'] = 0
+        results_data['tests_passed'] = 0
+        results_data['tests_skipped'] = 0
+        results_data['tests_failed'] = 0
+        results_data['tests_broken'] = 0
 
-    if board and board['notifier_enabled'] and passrate <= board['notifier_threshold']:
-        data = build_notification_html(board, results_data, passrate, board['notifier_threshold'], external_ip)
+        for test in results_data['tests']:
+            if (re.search(board['test_filter'], test['name']) or
+                re.search(board['test_filter'], test['script_path'])):
+                
+                results_data['tests_total'] += 1
+                if test['state'] == 0:
+                    results_data['tests_failed'] += 1
+                elif test['state'] == 1:
+                    results_data['tests_passed'] += 1
+                elif test['state'] == 2:
+                    results_data['tests_skipped'] += 1
+                elif test['state'] == 3:
+                    results_data['tests_broken'] += 1
 
-        db.insert(
-            f"""INSERT into "notifications"
-                (
-                    "run_id",
-                    "board_id",
-                    "notifier_id",
-                    "destination",
-                    "title",
-                    "data",
-                    "start_time"
-                )
-            values
-                (
-                    {run_id},
-                    {board['id']},
-                    {board['notifier_id']},
-                    '{board['notifier_destination']}',
-                    '{board['notifier_title']}',
-                    %s,
-                    now()
-            )""",
-            (data, ))
+    # if there are related tests in results (after filtering)
+    if results_data['tests_total']:
+        passrate = calculate_passrate(results_data['tests_total'], results_data['tests_passed'], results_data['tests_skipped'])
 
-        return True
+        if board and board['notifier_enabled'] and passrate <= board['notifier_threshold']:
+            data = build_notification_html(board, results_data, passrate, board['notifier_threshold'], external_ip)
+
+            db.insert(
+                f"""INSERT into "notifications"
+                    (
+                        "run_id",
+                        "board_id",
+                        "notifier_id",
+                        "destination",
+                        "title",
+                        "data",
+                        "start_time"
+                    )
+                values
+                    (
+                        {run_id},
+                        {board['id']},
+                        {board['notifier_id']},
+                        '{board['notifier_destination']}',
+                        '{board['notifier_title']}',
+                        %s,
+                        now()
+                )""",
+                (data, ))
+
+            return True
     return False
         

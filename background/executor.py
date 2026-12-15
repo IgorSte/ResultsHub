@@ -82,8 +82,15 @@ for current_executor in executors_list:
 
             if len(concurrent_executors) == 0:
                 # starting run
-                db.update(f'UPDATE executors SET "state" = 10 WHERE "id" = {executor["id"]}', ())
-                db.update(f'UPDATE machines set executor_id = {executor["id"]} where id = {executor['machine_id']}', ())
+                state_change_success = db.update('UPDATE executors SET state = 10 WHERE id = %s AND state = 1 RETURNING id', (executor["id"],))
+                if not state_change_success:
+                    continue
+                
+                executor_assignment_success = db.update(f'UPDATE machines set executor_id = {executor["id"]} where id = {executor['machine_id']} and "executor_id" is null', ())
+                if not executor_assignment_success:
+                    db.update('UPDATE executors SET state = 1 WHERE id = %s AND state = 10', (executor["id"],))
+                    executor_log.info(f"Machine {executor['machine_id']} assignment to the executor {executor["id"]} not succeed - already busy")
+                    continue
 
                 executor_log.info(f"Machine {executor['machine_id']} is free - starting run")
 
@@ -158,7 +165,10 @@ for current_executor in executors_list:
 
         if executor['state'] == 20:
             if not is_process_running(executor['pid']):
-                db.update(f'UPDATE executors SET "state" = 30 WHERE "id" = {executor["id"]}', ())
+                state_change_success = db.update('UPDATE executors SET state = 30 WHERE id = %s AND state = 20 RETURNING id', (executor["id"],))
+                if not state_change_success:
+                    continue
+                
                 executor_log.info(f"Execition for run ID {executor['run_id']} is done - processing with: {executor["class_name"]}")
 
                 parsers_class = get_parser_class(executor["class_name"])
@@ -211,8 +221,8 @@ for current_executor in executors_list:
                     "execution_log" = %s
                     WHERE "id" = {executor["id"]}''', (execution_log,))
 
-                db.update(f'UPDATE runs SET "executor_id" = null, update_time = now() WHERE "id" = {executor["run_id"]}', ())
-                db.update(f'UPDATE machines SET "executor_id" = null WHERE "id" = {executor["machine_id"]}', ())
+                db.update(f'UPDATE runs SET "executor_id" = null, update_time = now() WHERE "executor_id" = {executor["id"]}', ())
+                db.update(f'UPDATE machines SET "executor_id" = null WHERE "executor_id" = {executor["id"]}', ())
                 executor_log.info(f"Results for run ID {executor['run_id']} processed")
 
                 shutil.rmtree(executor['working_dir'])
@@ -220,6 +230,10 @@ for current_executor in executors_list:
                 executor_log.debug(f"Execition for run ID {executor['run_id']} is still in progress")
 
         if executor['state'] == 90:
+            state_change_success = db.update('UPDATE executors SET state = 99 WHERE id = %s AND state = 90 RETURNING id', (executor["id"],))
+            if not state_change_success:
+                continue
+
             executor_log.debug(f"Stopping run ID {executor['run_id']}")
             if is_process_running(executor['pid']):
                 os.kill(executor['pid'], 9)
@@ -230,7 +244,6 @@ for current_executor in executors_list:
                     execution_log = f.read()
             
             db.update(f'''UPDATE executors SET 
-                "state" = 99,
                 "finish_time" = now(),
                 "execution_log" = %s
                 WHERE "id" = {executor["id"]}''', (execution_log,))
