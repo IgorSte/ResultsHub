@@ -17,13 +17,39 @@ Additional parsers (GitLab, Jenkins) are in progress.
 ## The UI
 ![A dashboard example](/docs/screen_01.jpeg?raw=true "A dashboard example")
 
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); gap: 10px; margin: 20px 0;">
-  <img src="docs/screen_02.jpeg?raw=true" alt="Trend view" style="width: 100%; height: auto; border-radius: 4px;">
-  <img src="docs/screen_03.jpeg?raw=true" alt="Run history" style="width: 100%; height: auto; border-radius: 4px;">
-  <img src="docs/screen_05.jpeg?raw=true" alt="Run edit modal" style="width: 100%; height: auto; border-radius: 4px;">
-  <img src="docs/screen_06.jpeg?raw=true" alt="Board edit modal" style="width: 100%; height: auto; border-radius: 4px;">
-  <!-- <img src="docs/screen_07.jpeg?raw=true" alt="Menu view" style="width: 100%; height: auto; border-radius: 4px;"> -->
-</div>
+<table>
+    <tr>
+        <td align="center">
+            <a href="docs/screen_02.jpeg?raw=true" target="_blank"><img src="docs/screen_02_tile.jpeg" alt="Trend view" width="500"></a><br>
+            <sub>Trend view</sub>
+        </td>
+        <td align="center">
+            <a href="docs/screen_03.jpeg?raw=true" target="_blank"><img src="docs/screen_03_tile.jpeg" alt="Run history" width="500"></a><br>
+            <sub>Run history</sub>
+        </td>
+    </tr>
+    <tr>
+        <td align="center">
+            <a href="docs/screen_05.jpeg?raw=true" target="_blank"><img src="docs/screen_05_tile.jpeg" alt="Run edit modal" width="500"></a><br>
+            <sub>Run edit modal</sub>
+        </td>
+        <td align="center">
+            <a href="docs/screen_06.jpeg?raw=true" target="_blank"><img src="docs/screen_06_tile.jpeg" alt="Board edit modal" width="500"></a><br>
+            <sub>Board edit modal</sub>
+        </td>
+    </tr>
+    <tr>
+        <td align="center">
+            <a href="docs/screen_07.jpeg?raw=true" target="_blank"><img src="docs/screen_07_tile.jpeg" alt="Menu view" width="500"></a><br>
+            <sub>Menu view</sub>
+        </td>
+        <td align="center">
+            <a href="docs/screen_08.jpeg?raw=true" target="_blank"><img src="docs/screen_08_tile.jpeg" alt="Sets view" width="500"></a><br>
+            <sub>Sets view</sub>
+        </td>
+    </tr>
+</table>
+
 
 ## Architecture
 
