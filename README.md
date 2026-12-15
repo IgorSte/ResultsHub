@@ -14,6 +14,11 @@ Currently supported:
 
 Additional parsers (GitLab, Jenkins) are in progress.
 
+## The UI
+![A dashboard example](/docs/screen_01.png?raw=true "A dashboard example")
+![Trend view](/docs/screen_02.png?raw=true "Trend view")
+![Run history](/docs/screen_03.png?raw=true "Run history")
+
 ## Architecture
 
 ResultsHub consists of three parts:
