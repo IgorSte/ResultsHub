@@ -15,9 +15,15 @@ Currently supported:
 Additional parsers (GitLab, Jenkins) are in progress.
 
 ## The UI
-![A dashboard example](/docs/screen_01.png?raw=true "A dashboard example")
-![Trend view](/docs/screen_02.png?raw=true "Trend view")
-![Run history](/docs/screen_03.png?raw=true "Run history")
+![A dashboard example](/docs/screen_01.jpeg?raw=true "A dashboard example")
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(500px, 1fr)); gap: 10px; margin: 20px 0;">
+  <img src="docs/screen_02.jpeg?raw=true" alt="Trend view" style="width: 100%; height: auto; border-radius: 4px;">
+  <img src="docs/screen_03.jpeg?raw=true" alt="Run history" style="width: 100%; height: auto; border-radius: 4px;">
+  <img src="docs/screen_05.jpeg?raw=true" alt="Run edit modal" style="width: 100%; height: auto; border-radius: 4px;">
+  <img src="docs/screen_06.jpeg?raw=true" alt="Board edit modal" style="width: 100%; height: auto; border-radius: 4px;">
+  <!-- <img src="docs/screen_07.jpeg?raw=true" alt="Menu view" style="width: 100%; height: auto; border-radius: 4px;"> -->
+</div>
 
 ## Architecture
 
