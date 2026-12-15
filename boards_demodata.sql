@@ -2,7 +2,10 @@ INSERT into "projects" ("name") values ('Demo Project');
 
 
 INSERT into "boards" ("name", "comment", "project_id") values 
-    ('Demo Board', 'HTML is <b>supported</b> in the comments.', 1),
+    ('Demo Board', '*See your automation health at one page.*
+
+**ResultsHub** is a self-hosted hub for test automation results. It collects automation results from external sources and can also execute automation itself, storing the results in one place with dashboards, trends and drill-down reports.
+', 1),
     ('Board two', 'Some long text that may describe the<br> <b>dashboards</b>', 1),
     ('Board three', 'Some long text that may describe the<br> <b>dashboards</b>', 1);
 
@@ -13,7 +16,7 @@ INSERT into "sections" ("board_id", "name", "comment", "color", "sort_order") va
 
 
 INSERT into "runs" ("section_id", "name", "tags", "comment", "sort_order") values
-    (1, 'Demo Run', 'tag one,two', 'some comment', 1),
+    (1, 'Demo Run', 'tag one,two', 'MD is **supported** in the comments', 1),
     (1, 'Demo Smoke', 'tag one,two', 'some comment', 2),
     (2, 'Demo Two', 'tag one,two', 'some comment', 3);
 
