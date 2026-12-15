@@ -128,6 +128,7 @@
                             id="project-edit-name" 
                             name="name"
                             placeholder="Enter the project's name...">
+                    <div class="form-hint">Project ID is: <span id="project-edit-id-verbose"></span></div>
                 </div>
 
                  <input type="text" id="project-edit-id" style="display: none">
@@ -174,6 +175,7 @@
                             id="board-edit-name" 
                             name="name"
                             placeholder="Enter the board's name...">
+                    <div class="form-hint">Board ID is: <span id="board-edit-id-verbose"></span></div>
                 </div>
 
                 <div class="form-group mb-4">
@@ -272,7 +274,8 @@
                                 class="form-control form-control rundetails-input" 
                                 id="board-edit-notifier_destination" 
                                 name="name"
-                                placeholder="Comma or space separated">
+                                placeholder="List of emails to notify">
+                        <div class="form-hint">Comma or space separated list</div>
                     </div>
                 </div>
                 
@@ -320,6 +323,7 @@
                             id="section-edit-name" 
                             name="name"
                             placeholder="Enter the section's name...">
+                    <div class="form-hint">Section ID is: <span id="section-edit-id-verbose"></span></div>
                 </div>
 
                 <div class="form-group mb-4">
@@ -420,6 +424,7 @@
                             id="set-edit-name" 
                             name="name"
                             placeholder="Enter the set's name...">
+                    <div class="form-hint">Set ID is: <span id="set-edit-id-verbose"></span></div>
                 </div>
 
                 <div class="form-group mb-4">
@@ -546,6 +551,7 @@
                             id="machine-edit-name" 
                             name="name"
                             placeholder="Enter the machine's name...">
+                    <div class="form-hint">Machine ID is: <span id="machine-edit-id-verbose"></span></div>
                 </div>
 
                 <!-- Dropdown-list -->
@@ -648,6 +654,7 @@
                             id="run-edit-name" 
                             name="name"
                             placeholder="Enter the run's name...">
+                    <div class="form-hint">Run ID is: <span id="run-edit-id-verbose"></span></div>
                 </div>
 
                 <div class="form-group mb-4">
@@ -659,7 +666,8 @@
                             class="form-control form-control rundetails-input" 
                             id="run-edit-tags"
                             name="name"
-                            placeholder="Tags, space or comman separated...">
+                            placeholder="Run tags to be displayed">
+                    <div class="form-hint">Comma or space separated list</div>
                 </div>
 
                 <div class="form-group mb-4">

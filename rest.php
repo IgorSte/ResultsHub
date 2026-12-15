@@ -30,8 +30,8 @@
         echo $response;
         exit;
     }
-    elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'board_update') {
-        $response = rest_board_update_get();
+    elseif ($method == 'POST' && count($request) == 2 && $request[0] == 'board_update') {
+        $response = rest_board_update_post();
     }
     elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'run_start') {
         $response = rest_run_start_get();
@@ -39,11 +39,14 @@
     elseif ($method == 'POST' && count($request) == 2 && $request[0] == 'run_start') {
         $response = rest_run_start_post();
     }
-        elseif ($method == 'POST' && count($request) == 2 && $request[0] == 'run_stop') {
+    elseif ($method == 'POST' && count($request) == 2 && $request[0] == 'run_stop') {
         $response = rest_run_stop_post();
     }
     elseif ($method == 'POST' && count($request) == 2 && $request[0] == 'run_refresh') {
         $response = rest_run_refresh_post();
+    }
+    elseif ($method == 'POST' && count($request) == 2 && $request[0] == 'run_comment') {
+        $response = rest_run_comment_post();
     }
     elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'executor_log') {
         $response = executor_log_get();
@@ -213,16 +216,18 @@
     }
 
 
-    function rest_board_update_get()
+    function rest_board_update_post()
     {
         global $db;
         global $request;
         global $conf_board_update_interval;
 
         $board_id = $request[1];
+        $payload = get_payload();
+        $previous_time = $payload['previous_time'];
 
         $sections_list = array();
-        $sections = $db->get_all("SELECT * from sections where board_id >= $1", [$board_id]);
+        $sections = $db->get_all("SELECT * from sections where board_id = $1", [$board_id]);
         foreach ($sections as $section) {
             $sections_list[] = $section['id'];
         }
@@ -230,7 +235,7 @@
         // echo "SELECT * from runs where section_id in (".implode(',', $sections_list).") and update_time >= now() - interval '10 seconds'";
 
         $interval = round($conf_board_update_interval * 1.25, 0);
-        $runs = $db->get_all("SELECT * from runs where section_id in (".implode(',', $sections_list).") and update_time >= now() - interval '$interval seconds'", []);
+        $runs = $db->get_all("SELECT * from runs where section_id in (".implode(',', $sections_list).") and update_time >= to_timestamp($1)", [$previous_time]);
 
         $data_html = '';
         if (count($runs) > 0) {
@@ -357,17 +362,49 @@
         global $request;
         global $db;
 
-        $num_results_to_refresh = 25;
+        // $num_results_to_refresh = 25;
+
+        $run_id = $request[1];
+        // $payload = get_payload();
+
+        // $run = $db->get_one("SELECT * from runs where id = $1", [$run_id]);
+        
+        // $new_scout_last_build_checked = $run['scout_last_build_checked'] - $num_results_to_refresh;
+        // if ($new_scout_last_build_checked < 0) $new_scout_last_build_checked = 0;
+        $new_scout_last_build_checked = 0;
+
+        $result = $db->query("UPDATE runs set scout_last_build_checked = $new_scout_last_build_checked where id = $run_id");
+        
+        if ($result) {
+            $response = [
+                'success' => true,
+                'data' => ''
+            ];
+        }
+        else {
+            $response = [
+                'success' => false,
+                'data' => ''
+            ];
+        }
+
+        return $response;
+    }
+
+
+    function rest_run_comment_post()
+    {
+        global $request;
+        global $db;
 
         $run_id = $request[1];
         $payload = get_payload();
+        $comment = $payload['comment'];
 
-        $run = $db->get_one("SELECT * from runs where id = $1", [$run_id]);
-        
-        $new_scout_last_build_checked = $run['scout_last_build_checked'] - $num_results_to_refresh;
-        if ($new_scout_last_build_checked < 0) $new_scout_last_build_checked = 0;
-
-        $result = $db->query("UPDATE runs set scout_last_build_checked = $new_scout_last_build_checked where id = $run_id");
+        $result = $db->query("UPDATE runs set 
+            comment = $1,
+            update_time = now()
+            where id = $run_id", [$comment]);
         
         if ($result) {
             $response = [
@@ -1184,13 +1221,14 @@
         $payload = get_payload();
 
         $type = $request[1];
+        if ($type != 'runs' && $type != 'sections') exit;
         $ids_list = $payload['ids_list'];
       
         $i = 1;
         $success = true;
         foreach ($ids_list as $id) {
             if ($id) {
-                $result = $db->query("UPDATE $type set sort_order = $i where id = $id");
+                $result = $db->query("UPDATE $type set sort_order = $i where id = $1", [$id]);
                 if (!$result) $success = false;
                 $i++;
             }

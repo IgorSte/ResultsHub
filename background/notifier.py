@@ -46,9 +46,6 @@ args = parser.parse_args()
 with open(args.credentials, "r", encoding="utf-8") as creds_f:
     credentials = json.load(creds_f)
 
-with open(args.credentials, "r", encoding="utf-8") as creds_f:
-    credentials = json.load(creds_f)
-
 
 notifications_list = db.get_all(f'''SELECT * from notifications where state < 98 order by id desc limit {NOTIFICATIONS_PER_ITERATION}''', ())
 
@@ -64,7 +61,9 @@ for current_notification in notifications_list:
 
     try:
         if notification['state'] >= 1 and notification['state'] < 10:
-            db.update(f'UPDATE notifications SET "state" = 10 WHERE "id" = {notification["id"]}', ())
+            state_change_success = db.update(f'UPDATE notifications SET "state" = 10 WHERE "id" = {notification["id"]} and "state" => 1 and "state" < 10 RETURNING id', ())
+            if not state_change_success:
+                continue
 
             destination_list = split_values(notification['destination'])
 

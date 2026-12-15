@@ -70,6 +70,8 @@ CREATE table "runs" (
     "scout_last_build_checked" int default 0, -- autopopulated
     "scout_run_in_progress" boolean default false, -- autopopulated
     "scout_run_in_progress_url" text default null, -- autopopulated
+    "scout_run_in_progress_results" text default null, -- autopopulated
+    "scout_run_in_progress_start_time" timestamptz default null, -- autopopulated
 
     -- executor mode
     "executor_set_id" int default null,
