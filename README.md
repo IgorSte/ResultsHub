@@ -221,6 +221,10 @@ Add the following entries with `crontab -e` to run the services periodically:
 */5 * * * * cd /opt/ResultsHub/background && ~/.local/bin/poetry run python3 scout.py --credentials credentials.json >> /opt/ResultsHub/logs/cron.log 2>&1
 * * * * * cd /opt/ResultsHub/background && ~/.local/bin/poetry run python3 executor.py --credentials credentials.json >> /opt/ResultsHub/logs/cron.log 2>&1
 * * * * * cd /opt/ResultsHub/background && ~/.local/bin/poetry run python3 notifier.py --credentials credentials.json >> /opt/ResultsHub/logs/cron.log 2>&1
+
+# log rotation
+0 0 * * * cd /opt/ResultsHub/logs/ && for f in *.log; do [ -f "$f" ] || continue; cp -p "$f" "$(date +\%Y-\%m-\%d)_${f}.bak" && truncate -s 0 "$f"; done
+5 0 * * * find /opt/ResultsHub/logs/ -type f -name '*.bak' -mtime +30 -delete
 ```
 
 > **Note:** cron runs with a minimal environment, so use the full path to the

@@ -1,0 +1,17 @@
+[flake8]
+max-line-length = 150
+extend-ignore =
+    # whitespace before ':' - conflicts with black's slice formatting
+    E203,
+    # line break before/after binary operator - black handles this
+    W503,
+    W504,
+exclude =
+    .venv,
+    executors,
+    __pycache__,
+per-file-ignores =
+    # long SQL strings and f-strings with quotes
+    scout.py: E501
+    executor.py: E501
+    general.py: E501

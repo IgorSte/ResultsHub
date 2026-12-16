@@ -80,6 +80,9 @@
     elseif ($method == 'DELETE' && count($request) == 2 && $request[0] == 'board') {
         $response = rest_board_delete();
     }
+    elseif ($method == 'POST' && count($request) == 1 && $request[0] == 'board_check_alias') {
+        $response = rest_board_alias_check();
+    }
     elseif ($method == 'PATCH' && count($request) == 2 && $request[0] == 'section') {
         $response = rest_section_patch();
     }
@@ -568,6 +571,7 @@
 
         $id = $request[1];
         $name = $payload['name'];
+        $alias = $payload['alias'];
         $comment = $payload['comment'];
         $project_id = $payload['project_id'];
         $notifier_enabled = $payload['notifier_enabled'];
@@ -576,17 +580,30 @@
         $notifier_title = $payload['notifier_title'];
         $notifier_destination = $payload['notifier_destination'];
 
+        if ($alias) {
+            $validation = $db->get_one("SELECT count(*) from boards where alias = $1 and id != $2", [$alias, $id]);
+            if ($validation['count'] > 0) {
+                return [
+                    'success' => false,
+                    'data' => '',
+                    'error' => 'Alias is already taken.'
+                ];
+            }
+        }
+
         $result = $db->query("UPDATE boards set
             name = $1,
-            comment = $2,
-            project_id = $3,
-            notifier_enabled = $4,
-            notifier_id = $5,
-            notifier_threshold = $6,
-            notifier_title = $7,
-            notifier_destination = $8
+            alias = $2,
+            comment = $3,
+            project_id = $4,
+            notifier_enabled = $5,
+            notifier_id = $6,
+            notifier_threshold = $7,
+            notifier_title = $8,
+            notifier_destination = $9
         where id = $id", [
             $name,
+            $alias,
             $comment,
             $project_id,
             $notifier_enabled ? 't' : 'f',
@@ -623,6 +640,7 @@
         $payload = get_payload();
 
         $name = $payload['name'];
+        $alias = $payload['alias'];
         $comment = $payload['comment'];
         $project_id = $payload['project_id'];
         $notifier_enabled = $payload['notifier_enabled'];
@@ -630,6 +648,17 @@
         $notifier_threshold = $payload['notifier_threshold'];
         $notifier_title = $payload['notifier_title'];
         $notifier_destination = $payload['notifier_destination'];
+
+        if ($alias) {
+            $validation = $db->get_one("SELECT count(*) from boards where alias = $1", [$alias]);
+            if ($validation['count'] > 0) {
+                return [
+                    'success' => false,
+                    'data' => '',
+                    'error' => 'Alias is already taken.'
+                ];
+            }
+        }
 
         $new_id = $db->insert("INSERT into boards 
             (name, comment, project_id, notifier_enabled, notifier_id, notifier_threshold, notifier_title, notifier_destination) 
@@ -687,6 +716,35 @@
                 'data' => ''
             ];
         }
+
+        return $response;
+    }
+
+
+    function rest_board_alias_check()
+    {
+        global $request;
+        global $db;
+
+        $payload = get_payload();
+        $id = $payload['id'];
+        $alias = $payload['alias'];
+
+        if ($alias) {
+            $validation = $db->get_one("SELECT count(*) from boards where alias = $1 and id != $2", [$alias, $id]);
+            if ($validation['count'] > 0) {
+                return [
+                    'success' => false,
+                    'data' => '',
+                    'error' => 'Alias is already taken.'
+                ];
+            }
+        }
+        
+        $response = [
+            'success' => true,
+            'data' => ''
+        ];
 
         return $response;
     }

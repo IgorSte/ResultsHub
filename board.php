@@ -38,6 +38,7 @@
             data-bs-target="#boardEditModal"
             data-board-id="<?= $board['id'] ?>"
             data-board-name="<?= escape_string($board['name']) ?>"
+            data-board-alias="<?= escape_string($board['alias']) ?>"
             data-board-icon="<?= $board['icon'] ?>"
             data-board-is_archived="<?= $board['is_archived'] ?>"
             data-board-comment="<?= escape_string($board['comment']) ?>"

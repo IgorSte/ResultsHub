@@ -179,6 +179,20 @@
                 </div>
 
                 <div class="form-group mb-4">
+                    <label for="record-name" class="form-label">
+                        <i class="bi bi-tag me-2"></i>
+                        Board Alias
+                    </label>
+                    <input type="text" 
+                            class="form-control form-control rundetails-input" 
+                            id="board-edit-alias" 
+                            name="name"
+                            placeholder=""
+                            onchange="board_check_alias()">
+                    <div class="form-hint">A pretty name to be used in the URL instead of ID</div>
+                </div>
+
+                <div class="form-group mb-4">
                     <label for="record-comment" class="form-label">
                         <i class="bi bi-chat me-2"></i>
                         Board Comment

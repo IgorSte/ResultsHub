@@ -12,3 +12,62 @@ paramiko = "*"
 packaging = "*"
 pytest = "^8.0.0"
 allure-pytest = "^2.16.0"
+
+[tool.poetry.group.dev.dependencies]
+black = "^25.1.0"
+flake8 = "^7.1.0"
+isort = "^6.0.0"
+mypy = "^1.14.0"
+pylint = "^3.3.0"
+types-requests = "^2.32.0"
+
+[tool.black]
+line-length = 150
+target-version = ["py314"]
+extend-exclude = '''
+/(
+    \.venv
+  | executors
+)/
+'''
+
+[tool.isort]
+profile = "black"
+line_length = 150
+src_paths = ["."]
+known_first_party = ["config", "general", "parsers", "notifiers"]
+skip = [".venv", "executors"]
+
+[tool.mypy]
+python_version = "3.14"
+ignore_missing_imports = true
+warn_return_any = true
+warn_unused_configs = true
+warn_unused_ignores = true
+show_error_codes = true
+exclude = ["^\\.venv/", "^executors/"]
+
+[[tool.mypy.overrides]]
+module = ["psycopg2", "psycopg2.*"]
+ignore_missing_imports = true
+
+[tool.pylint.main]
+ignore-paths = ["^\\.venv/", "^executors/"]
+load-plugins = []
+
+[tool.pylint."messages control"]
+disable = [
+    "missing-docstring",
+    "too-few-public-methods",
+    "too-many-instance-attributes",
+    "too-many-locals",
+    "too-many-branches",
+    "too-many-statements",
+    "invalid-name",
+    "broad-exception-caught",
+    "consider-using-f-string",
+]
+
+[tool.pylint.format]
+max-line-length = 150
+disable = ["R0801", "fixme"]
