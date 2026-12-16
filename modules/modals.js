@@ -11,7 +11,7 @@ function init_buttons()
             document.getElementById('run-details-loader').style.display = 'block';
             document.getElementById('run-details-content').style.display = 'none';
             
-            fetch(`api/details/${id}`)
+            fetch(`/api/details/${id}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -42,7 +42,7 @@ function init_buttons()
             document.getElementById('run-chart-loader').style.display = 'block';
             document.getElementById('run-chart-content').style.display = 'none';
             
-            fetch(`api/chart/${runId}`)
+            fetch(`/api/chart/${runId}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -86,7 +86,7 @@ function init_buttons()
             document.getElementById('run-start-loader').style.display = 'block';
             document.getElementById('run-start-content').style.display = 'none';
             
-            fetch(`api/run_start/${runId}`)
+            fetch(`/api/run_start/${runId}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -134,6 +134,7 @@ function init_buttons()
         button.addEventListener('click', function() {
             const id = this.getAttribute('data-board-id');
             const name = this.getAttribute('data-board-name');
+            const alias = this.getAttribute('data-board-alias');
             const comment = this.getAttribute('data-board-comment');
             const project_id = this.getAttribute('data-board-project_id');
             const notifier_enabled = this.getAttribute('data-board-notifier_enabled');
@@ -161,6 +162,7 @@ function init_buttons()
             if (id == -1) document.getElementById('board-edit-id-verbose').innerHTML = 'not set yet';
             else document.getElementById('board-edit-id-verbose').innerHTML = id;
             document.getElementById('board-edit-name').value = name;
+            document.getElementById('board-edit-alias').value = alias;
             document.getElementById('board-edit-comment').value = comment;
             document.getElementById('board-edit-project').value = project_id;
             document.getElementById('board-edit-notifier_id').value = notifier_id;
@@ -284,7 +286,7 @@ function init_buttons()
             document.getElementById('machine-executors-loader').style.display = 'block';
             document.getElementById('machine-executors-content').style.display = 'none';
             
-            fetch(`api/executors/${id}`)
+            fetch(`/api/executors/${id}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -315,7 +317,7 @@ function init_buttons()
             document.getElementById('notifications-loader').style.display = 'block';
             document.getElementById('notifications-content').style.display = 'none';
             
-            fetch(`api/notifications/0`)
+            fetch(`/api/notifications/0`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -454,7 +456,7 @@ function project_edit_save(do_delete = false)
         var method = 'DELETE';
     }
     
-    fetch(`api/project/${id}`,
+    fetch(`/api/project/${id}`,
         {
             method: method,
             headers: {
@@ -487,9 +489,10 @@ function project_edit_save(do_delete = false)
 
 
 function board_edit_save(do_delete = false)
-{
+{    
     const id = document.getElementById('board-edit-id').value;
     const name = document.getElementById('board-edit-name').value;
+    const alias = document.getElementById('board-edit-alias').value;
     const comment = document.getElementById('board-edit-comment').value;
     const project_id = document.getElementById('board-edit-project').value;
     const notifier_id = document.getElementById('board-edit-notifier_id').value;
@@ -519,7 +522,7 @@ function board_edit_save(do_delete = false)
         var method = 'DELETE';
     }
     
-    fetch(`api/board/${id}`,
+    fetch(`/api/board/${id}`,
         {
             method: method,
             headers: {
@@ -527,6 +530,7 @@ function board_edit_save(do_delete = false)
             },
             body: JSON.stringify({
                 name: name,
+                alias: alias,
                 comment: comment,
                 project_id: project_id,
                 notifier_enabled: notifier_enabled,
@@ -542,12 +546,12 @@ function board_edit_save(do_delete = false)
                 showSuccess('Saved')
 
                 if (!do_delete) {
-                    if (id >= 0) {
-                        // document.getElementById('board_container').innerHTML = data.data;
-                        setTimeout('window.location.reload()', 1000);
+                    if (alias) {
+                        document.location.href = '/board/' + alias;
                     }
                     else {
-                        document.location.href = '?board_id=' + data.new_id;
+                        if (id > 0) document.location.href = '/?board_id=' + id;
+                        else document.location.href = '/?board_id=' + data.new_id;
                     }
                 }
                 else {
@@ -572,10 +576,43 @@ function board_edit_save(do_delete = false)
 }
 
 
+function board_check_alias()
+{   
+    const id = document.getElementById('board-edit-id').value;
+    const alias = document.getElementById('board-edit-alias').value;
+
+    if (alias) {
+        fetch(`/api/board_check_alias`,
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    id: id,
+                    alias: alias
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) return true;
+                else {
+                    showWarning('Alias is already taken');
+                    return false;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showError('Connection error');
+            })
+    }
+}
+
+
 var board_update_previous_time = Math.floor(Date.now() / 1000);
 function board_get_data_update(id)
 {   
-    fetch(`api/board_update/${id}`,
+    fetch(`/api/board_update/${id}`,
         {
             method: 'POST',
             headers: {
@@ -630,7 +667,7 @@ function section_edit_save(do_delete = false)
         var method = 'DELETE';
     }
     
-    fetch(`api/section/${id}`,
+    fetch(`/api/section/${id}`,
         {
             method: method,
             headers: {
@@ -711,7 +748,7 @@ function set_edit_save(do_delete = false)
         var method = 'DELETE';
     }
     
-    fetch(`api/set/${id}`,
+    fetch(`/api/set/${id}`,
         {
             method: method,
             headers: {
@@ -788,7 +825,7 @@ function machine_edit_save(do_delete = false)
         var method = 'DELETE';
     }
 
-    fetch(`api/machine/${id}`,
+    fetch(`/api/machine/${id}`,
         {
             method: method,
             headers: {
@@ -880,7 +917,7 @@ function run_edit_save(do_delete = false)
         var method = 'DELETE';
     }
     
-    fetch(`api/run/${id}`,
+    fetch(`/api/run/${id}`,
         {
             method: method,
             headers: {
@@ -959,7 +996,7 @@ function run_start()
 
     var method = 'POST';
     
-    fetch(`api/run_start/${run_id}`,
+    fetch(`/api/run_start/${run_id}`,
         {
             method: method,
             headers: {
@@ -1006,7 +1043,7 @@ function run_stop(id)
     if (confirm('Are you sure you want to stop the run?')) {
         var method = 'POST';
         
-        fetch(`api/run_stop/${id}`,
+        fetch(`/api/run_stop/${id}`,
             {
                 method: method,
                 headers: {
@@ -1038,7 +1075,7 @@ function run_refresh(run_id)
 {
     var method = 'POST';
     
-    fetch(`api/run_refresh/${run_id}`,
+    fetch(`/api/run_refresh/${run_id}`,
         {
             method: method,
             headers: {
