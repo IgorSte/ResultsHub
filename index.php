@@ -8,8 +8,21 @@
     
     if (isset($_GET['board_id'])) {
         $board_id = $_GET['board_id'];
-        $board = $db->get_one('SELECT name from boards where id = $1', [$board_id]);
-        if ($board) $head_title = "{$board['name']} - {$head_title}";
+        $board = $db->get_one('SELECT name, alias from boards where id = $1', [$board_id]);
+        if ($board) {
+            if ($board['alias']) {
+                header("Location: /board/{$board['alias']}", true, 302);
+                exit;
+            }
+            $head_title = "{$board['name']} - {$head_title}";
+        }
+    }
+    if (isset($_GET['board_alias'])) {
+        $board = $db->get_one('SELECT id, name from boards where alias = $1', [$_GET['board_alias']]);
+        if ($board) {
+            $board_id = $board['id'];
+            $head_title = "{$board['name']} - {$head_title}";
+        }
     }
     elseif (isset($_GET['machines'])) {
         $head_title = "Machines - {$head_title}";
@@ -25,20 +38,20 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         
-        <link rel="icon" type="image/png" href="icon.png">
-		<link href="modules/styles.css" rel="stylesheet">
-		<link href="static/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-		<link href="static/bootstrap/css/bootstrap-icons.min.css" rel="stylesheet">
-        <link href="fonts/inter.css" rel="stylesheet">
-		<script src="static/bootstrap/js/popper.min.js"></script>
-		<script src="static/bootstrap/js/bootstrap.bundle.min.js"></script>
-		<script src="static/jquery.min.js"></script>
-		<script src="static/jquery-ui.min.js"></script>
-		<script src="static/chart.js"></script>
-		<script src="static/chartjs-plugin-zoom.min.js"></script>
-		<script src="static/hammer.js"></script>
-		<script src="static/toastr.js"></script>
-        <script src="static/sortable.min.js"></script>
+        <link rel="icon" type="image/png" href="/icon.png">
+		<link href="/modules/styles.css" rel="stylesheet">
+		<link href="/static/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+		<link href="/static/bootstrap/css/bootstrap-icons.min.css" rel="stylesheet">
+        <link href="/fonts/inter.css" rel="stylesheet">
+		<script src="/static/bootstrap/js/popper.min.js"></script>
+		<script src="/static/bootstrap/js/bootstrap.bundle.min.js"></script>
+		<script src="/static/jquery.min.js"></script>
+		<script src="/static/jquery-ui.min.js"></script>
+		<script src="/static/chart.js"></script>
+		<script src="/static/chartjs-plugin-zoom.min.js"></script>
+		<script src="/static/hammer.js"></script>
+		<script src="/static/toastr.js"></script>
+        <script src="/static/sortable.min.js"></script>
     </head>
     <body>
         <div class="container-fluid">
@@ -49,7 +62,7 @@
                     <div class="main-container container-fluid px-4">
 
                         <?php
-                            if (isset($_GET['board_id'])) require_once('board.php');
+                            if ($board_id > 0) require_once('board.php');
                             elseif (isset($_GET['machines'])) require_once('machines.php');
                             elseif (isset($_GET['sets'])) require_once('sets.php');
                         ?>
@@ -64,8 +77,8 @@
         </div>
 
         <?php require_once('modules/modals.php'); ?>
-        <script src="modules/modals.js"></script>
-        <script src="modules/scripts.js"></script>
+        <script src="/modules/modals.js"></script>
+        <script src="/modules/scripts.js"></script>
 
         <div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
             <div id="toastContainer"></div>

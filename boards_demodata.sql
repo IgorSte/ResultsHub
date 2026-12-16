@@ -1,13 +1,13 @@
 INSERT into "projects" ("name") values ('Demo Project');
 
 
-INSERT into "boards" ("name", "comment", "project_id") values 
-    ('Demo Board', '*See your automation health at one page.*
+INSERT into "boards" ("name", "alias", "comment", "project_id") values 
+    ('Demo Board', 'demo', '*See your automation health at one page.*
 
 **ResultsHub** is a self-hosted hub for test automation results. It collects automation results from external sources and can also execute automation itself, storing the results in one place with dashboards, trends and drill-down reports.
 ', 1),
-    ('Board two', 'Some long text that may describe the<br> <b>dashboards</b>', 1),
-    ('Board three', 'Some long text that may describe the<br> <b>dashboards</b>', 1);
+    ('Board two', '', 'Some long text that may describe the<br> <b>dashboards</b>', 1),
+    ('Board three', '', 'Some long text that may describe the<br> <b>dashboards</b>', 1);
 
 
 INSERT into "sections" ("board_id", "name", "comment", "color", "sort_order") values
