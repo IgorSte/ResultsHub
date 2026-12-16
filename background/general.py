@@ -1,29 +1,31 @@
-from datetime import datetime
-import psycopg2
-from psycopg2.extras import RealDictCursor
-from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
-import requests
-import config
 import html
 import os
 import re
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
+
+import psycopg2
+import requests
+from psycopg2.extras import RealDictCursor
+
+import config
 from config import (
     CONF_TIMEZONE,
 )
 
+
 class Database:
     def __init__(self, db_name):
-        conn_params ={
+        conn_params = {
             "host": config.CONF_DB_HOST,
             "port": config.CONF_DB_PORT,
             "user": config.CONF_DB_USER,
             "password": config.CONF_DB_PASSWORD,
-            "database": db_name
+            "database": db_name,
         }
 
         self._conn = psycopg2.connect(**conn_params)
-        self._cursor = self._conn.cursor(cursor_factory = RealDictCursor)
+        self._cursor = self._conn.cursor(cursor_factory=RealDictCursor)
 
     def query(self, sql, params):
         self._cursor.execute(sql, params)
@@ -36,14 +38,14 @@ class Database:
         result = self._cursor.rowcount
         return result
 
-    def insert(self, sql, params, return_id = None):
+    def insert(self, sql, params, return_id=None):
         self._cursor.execute(sql, params)
         self._conn.commit()
 
         if return_id:
             if self._cursor.description is not None:
                 row = self._cursor.fetchone()
-                return row['id'] if row else None
+                return row["id"] if row else None
         return None
 
     def get_all(self, sql, params):
@@ -60,12 +62,12 @@ class Database:
         result_id = self.insert(
             f"""INSERT into "results"
                 (
-                    "name", 
-                    "parser_id", 
-                    "build_id", 
-                    "scout_base_url", 
-                    "full_url", 
-                    "start_time", 
+                    "name",
+                    "parser_id",
+                    "build_id",
+                    "scout_base_url",
+                    "full_url",
+                    "start_time",
                     "duration_sec",
                     "tests_total",
                     "tests_passed",
@@ -89,8 +91,10 @@ class Database:
                     {data['tests_failed']},
                     {data['tests_broken']},
                     {data['is_stored_locally']}
-            ) RETURNING id"""
-        , (), True)
+            ) RETURNING id""",
+            (),
+            True,
+        )
 
         return result_id
 
@@ -98,13 +102,13 @@ class Database:
         self.insert(
             f"""INSERT into "tests"
                 (
-                    "result_id", 
-                    "identifier", 
-                    "name", 
-                    "description", 
-                    "script_path", 
-                    "full_url", 
-                    "state", 
+                    "result_id",
+                    "identifier",
+                    "name",
+                    "description",
+                    "script_path",
+                    "full_url",
+                    "state",
                     "duration_sec"
                 )
             values
@@ -117,14 +121,16 @@ class Database:
                     '{test['full_url']}',
                     '{test['state']}',
                     {test['duration_sec']}
-            )"""
-        , ())
+            )""",
+            (),
+        )
+
 
 db = Database(config.CONF_DB_NAME_BOARDS)
 db_results = Database(config.CONF_DB_NAME_RESULTS)
 
 
-class Logger():
+class Logger:
     _log_levels = {0: "CRITICAL", 1: "WARNING", 2: "INFO", 3: "DEBUG"}
 
     def __init__(self, file_path, name):
@@ -132,7 +138,8 @@ class Logger():
         self._name = name
 
         if not os.path.exists(file_path):
-            open(file_path, 'x').close()
+            with open(file_path, "a", encoding="utf-8"):
+                pass
 
     def debug(self, message):
         self.write(message, 3)
@@ -146,34 +153,30 @@ class Logger():
     def crifical(self, message):
         self.write(message, 0)
 
-    #levels: 0 - crifical, 1 - warning, 2 - info, 3 - debug
-    def write(self, message, level = 2):
+    # levels: 0 - crifical, 1 - warning, 2 - info, 3 - debug
+    def write(self, message, level=2):
         now = datetime.now(ZoneInfo(CONF_TIMEZONE))
-        current_time = now.strftime('%Y-%m-%d %H:%M:%S')
+        current_time = now.strftime("%Y-%m-%d %H:%M:%S")
 
         log_line = f"[{current_time}] [{self._name}] [{self._log_levels[level]}] {message}"
-        with open(self._path, 'a') as log:
+        with open(self._path, "a", encoding="utf-8") as log:
             print(log_line)
             log.write(log_line + "\n")
 
-scout_log = Logger('../logs/scout.log', 'Scout')
-executor_log = Logger('../logs/executor.log', 'Executor')
-notifier_log = Logger('../logs/notifier.log', 'Notifier')
+
+scout_log = Logger("../logs/scout.log", "Scout")
+executor_log = Logger("../logs/executor.log", "Executor")
+notifier_log = Logger("../logs/notifier.log", "Notifier")
 
 
 class CachedRequest:
     def __init__(self):
-        self.post_cache = dict()
-        self.get_cache = dict()
+        self.post_cache = {}
+        self.get_cache = {}
 
     def post(self, url, data, headers, timeout):
         if url not in self.post_cache:
-            resp = requests.post(
-                url=url,
-                data=data,
-                headers=headers,
-                timeout=timeout
-            )
+            resp = requests.post(url=url, data=data, headers=headers, timeout=timeout)
 
             self.post_cache[url] = resp
         else:
@@ -184,8 +187,8 @@ class CachedRequest:
     def get(self, url, headers, cookies, timeout):
         if url not in self.get_cache:
             resp = requests.get(
-                url=url, 
-                headers=headers, 
+                url=url,
+                headers=headers,
                 cookies=cookies,
                 timeout=timeout,
             )
@@ -194,6 +197,7 @@ class CachedRequest:
             resp = self.get_cache[url]
 
         return resp
+
 
 cached_request = CachedRequest()
 
@@ -264,111 +268,121 @@ def build_notification_html(board, results_data, passrate, threshold, external_i
     values are HTML-escaped, so the result is safe to store in the
     single-quoted SQL string literal.
     """
+
     def esc(value):
         return html.escape(str(value), quote=True)
 
-    if results_data.get('start_time'):
-        start_time = datetime.fromtimestamp(results_data['start_time']).strftime('%Y-%m-%d %H:%M:%S')
+    if results_data.get("start_time"):
+        start_time = datetime.fromtimestamp(results_data["start_time"]).strftime("%Y-%m-%d %H:%M:%S")
     else:
-        start_time = 'unknown'
-    duration = _format_duration(results_data.get('duration_sec'))
+        start_time = "unknown"
+    duration = _format_duration(results_data.get("duration_sec"))
 
     # failed tests list (top 10)
-    failed_tests = [t for t in results_data.get('tests', []) if t.get('state') == 0]
-    failed_rows = ''
+    failed_tests = [t for t in results_data.get("tests", []) if t.get("state") == 0]
+    failed_rows = ""
     for test in failed_tests[:10]:
-        test_name = esc(test['name'])
-        if test.get('full_url'):
+        test_name = esc(test["name"])
+        if test.get("full_url"):
             test_name = f'<a href="{esc(test["full_url"])}" style="color:#1570ef;text-decoration:none;">{test_name}</a>'
-        failed_rows += f'''
+        failed_rows += f"""
                   <tr>
                     <td style="padding:8px 12px 8px 0;border-bottom:1px solid #f2f4f7;font-size:13px;color:#344054;">{test_name}</td>
-                    <td align="right" style="padding:8px 0;border-bottom:1px solid #f2f4f7;font-size:13px;color:#667085;white-space:nowrap;">{_format_duration(test.get('duration_sec'))}</td>
-                  </tr>'''
+                    <td align="right" style="padding:8px 0;border-bottom:1px solid #f2f4f7;font-size:13px;color:#667085;white-space:nowrap;"
+                    >{_format_duration(test.get('duration_sec'))}</td>
+                  </tr>"""
 
-    failed_section = ''
+    failed_section = ""
     if failed_rows:
-        more_note = ''
+        more_note = ""
         if len(failed_tests) > 10:
             more_note = f'<div style="font-size:12px;color:#98a2b3;padding-top:8px;">... and {len(failed_tests) - 10} more failed tests</div>'
-        failed_section = f'''
+        failed_section = f"""
           <tr>
             <td style="padding:8px 32px 24px 32px;">
               <div style="font-size:14px;font-weight:bold;color:#101828;padding-bottom:8px;">Failed tests ({len(failed_tests)})</div>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0">{failed_rows}
               </table>{more_note}
             </td>
-          </tr>'''
+          </tr>"""
 
-    report_button = ''
-    if results_data.get('full_url'):
-        report_button = f'''
+    report_button = ""
+    if results_data.get("full_url"):
+        report_button = f"""
           <tr>
             <td align="center" style="padding:0 32px 32px 32px;">
-              <a href="{esc(results_data["full_url"])}" style="background-color:#1570ef;color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;padding:12px 28px;border-radius:8px;display:inline-block;">View full report</a>
+              <a href="{esc(results_data["full_url"])}"
+                style="background-color:#1570ef;color:#ffffff;text-decoration:none;font-size:14px;font-weight:bold;padding:12px 28px;
+                border-radius:8px;display:inline-block;"
+                >View full report</a>
             </td>
-          </tr>'''
+          </tr>"""
 
     passrate_color_front, passrate_color_back = _get_passrate_color(passrate)
 
-    with open('notifiers/email.html', "r", encoding="utf-8") as f:
+    with open("notifiers/email.html", "r", encoding="utf-8") as f:
         email_html = f.read()
 
-    email_html = email_html.replace('{passrate_color_front}',  str(passrate_color_front))
-    email_html = email_html.replace('{passrate_color_back}',  str(passrate_color_back))
-    email_html = email_html.replace('{passrate}', str(passrate))
-    email_html = email_html.replace('{threshold}',  str(threshold))
-    email_html = email_html.replace('{run_name}', esc(board["run_name"]))
-    email_html = email_html.replace('{external_ip}',  str(external_ip))
-    email_html = email_html.replace('{board_id}',  str(board["id"]))
-    email_html = email_html.replace('{board_name}', esc(board["name"]))
-    email_html = email_html.replace('{board_section_name}', esc(board["section_name"]))
-    email_html = email_html.replace('{results_data_name}', esc(results_data["name"]))
-    email_html = email_html.replace('{start_time}',  str(start_time))
-    email_html = email_html.replace('{duration}',  str(duration))
-    email_html = email_html.replace('{passrate_width}',  str(max(passrate, 1)))
-    email_html = email_html.replace('{tests_total}',  str(results_data["tests_total"]))
-    email_html = email_html.replace('{tests_passed}',  str(results_data["tests_passed"]))
-    email_html = email_html.replace('{tests_failed}',  str(results_data["tests_failed"]))
-    email_html = email_html.replace('{tests_broken}',  str(results_data["tests_broken"]))
-    email_html = email_html.replace('{tests_skipped}',  str(results_data["tests_skipped"]))
-    email_html = email_html.replace('{failed_section}',  str(failed_section))
-    email_html = email_html.replace('{report_button}',  str(report_button))
+    email_html = email_html.replace("{passrate_color_front}", str(passrate_color_front))
+    email_html = email_html.replace("{passrate_color_back}", str(passrate_color_back))
+    email_html = email_html.replace("{passrate}", str(passrate))
+    email_html = email_html.replace("{threshold}", str(threshold))
+    email_html = email_html.replace("{run_name}", esc(board["run_name"]))
+    email_html = email_html.replace("{external_ip}", str(external_ip))
+    email_html = email_html.replace("{board_id}", str(board["id"]))
+    email_html = email_html.replace("{board_name}", esc(board["name"]))
+    email_html = email_html.replace("{board_section_name}", esc(board["section_name"]))
+    email_html = email_html.replace("{results_data_name}", esc(results_data["name"]))
+    email_html = email_html.replace("{start_time}", str(start_time))
+    email_html = email_html.replace("{duration}", str(duration))
+    email_html = email_html.replace("{passrate_width}", str(max(passrate, 1)))
+    email_html = email_html.replace("{tests_total}", str(results_data["tests_total"]))
+    email_html = email_html.replace("{tests_passed}", str(results_data["tests_passed"]))
+    email_html = email_html.replace("{tests_failed}", str(results_data["tests_failed"]))
+    email_html = email_html.replace("{tests_broken}", str(results_data["tests_broken"]))
+    email_html = email_html.replace("{tests_skipped}", str(results_data["tests_skipped"]))
+    email_html = email_html.replace("{failed_section}", str(failed_section))
+    email_html = email_html.replace("{report_button}", str(report_button))
 
     return email_html
 
 
 def queue_notification(run_id, results_data, external_ip):
-    board = db.get_one(f'SELECT b.*, r.name as run_name, r.test_filter as test_filter, s.name as section_name from boards as b, sections as s, runs as r where r.id = {run_id} and r.section_id = s.id and s.board_id = b.id', ())
+    board = db.get_one(
+        f"""SELECT
+            b.*, r.name as run_name, r.test_filter as test_filter, s.name as section_name
+            from boards as b, sections as s, runs as r
+            where r.id = {run_id} and r.section_id = s.id and s.board_id = b.id""",
+        (),
+    )
 
     # applying test_filter if it is set
-    if board['test_filter'] and len(board['test_filter']) > 0:
-        results_data['tests_total'] = 0
-        results_data['tests_passed'] = 0
-        results_data['tests_skipped'] = 0
-        results_data['tests_failed'] = 0
-        results_data['tests_broken'] = 0
+    if board["test_filter"] and len(board["test_filter"]) > 0:
+        results_data["tests_total"] = 0
+        results_data["tests_passed"] = 0
+        results_data["tests_skipped"] = 0
+        results_data["tests_failed"] = 0
+        results_data["tests_broken"] = 0
 
-        for test in results_data['tests']:
-            if (re.search(board['test_filter'], test['name']) or
-                re.search(board['test_filter'], test['script_path'])):
-                
-                results_data['tests_total'] += 1
-                if test['state'] == 0:
-                    results_data['tests_failed'] += 1
-                elif test['state'] == 1:
-                    results_data['tests_passed'] += 1
-                elif test['state'] == 2:
-                    results_data['tests_skipped'] += 1
-                elif test['state'] == 3:
-                    results_data['tests_broken'] += 1
+        for test in results_data["tests"]:
+            if re.search(board["test_filter"], test["name"]) or re.search(board["test_filter"], test["script_path"]):
+
+                results_data["tests_total"] += 1
+                if test["state"] == 0:
+                    results_data["tests_failed"] += 1
+                elif test["state"] == 1:
+                    results_data["tests_passed"] += 1
+                elif test["state"] == 2:
+                    results_data["tests_skipped"] += 1
+                elif test["state"] == 3:
+                    results_data["tests_broken"] += 1
 
     # if there are related tests in results (after filtering)
-    if results_data['tests_total']:
-        passrate = calculate_passrate(results_data['tests_total'], results_data['tests_passed'], results_data['tests_skipped'])
+    if results_data["tests_total"]:
+        passrate = calculate_passrate(results_data["tests_total"], results_data["tests_passed"], results_data["tests_skipped"])
 
-        if board and board['notifier_enabled'] and passrate <= board['notifier_threshold']:
-            data = build_notification_html(board, results_data, passrate, board['notifier_threshold'], external_ip)
+        if board and board["notifier_enabled"] and passrate <= board["notifier_threshold"]:
+            data = build_notification_html(board, results_data, passrate, board["notifier_threshold"], external_ip)
 
             db.insert(
                 f"""INSERT into "notifications"
@@ -391,8 +405,8 @@ def queue_notification(run_id, results_data, external_ip):
                         %s,
                         now()
                 )""",
-                (data, ))
+                (data,),
+            )
 
             return True
     return False
-        

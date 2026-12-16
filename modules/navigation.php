@@ -45,7 +45,7 @@
 <nav class="navbar-modern d-flex align-items-center">
     <div class="logo-wrapper">
         <div class="logo-icon">
-            <img src='icon.png' width=32 height=32>
+            <img src='/icon.png' width=32 height=32>
         </div>
         <span class="logo-text">ResultsHub</span>
     </div>
@@ -85,7 +85,9 @@
                             foreach ($data['boards'] as $board_data) {
                                 $board_class = '';
                                 if ($board_data['id'] == $current_board_id) $board_class = 'fw-bold text-primary';
-                                echo '<li><a class="dropdown-item '.$board_class.'" href="?board_id='.$board_data['id'].'"><i class="bi bi-'.$board_data['icon'].'"></i> '.$board_data['name'].'</a></li>';
+                                $board_url = '/?board_id='.$board_data['id'];
+                                if ($board_data['alias']) $board_url = '/board/'.$board_data['alias'];
+                                echo '<li><a class="dropdown-item '.$board_class.'" href="'.$board_url.'"><i class="bi bi-'.$board_data['icon'].'"></i> '.$board_data['name'].'</a></li>';
                             }
 
                             ?>
@@ -96,6 +98,7 @@
                                         data-bs-target="#boardEditModal"
                                         data-board-id="-1"
                                         data-board-name=""
+                                        data-board-alias=""
                                         data-board-icon="grid-1x2"
                                         data-board-is_archived="0"
                                         data-board-comment=""

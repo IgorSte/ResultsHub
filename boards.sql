@@ -29,6 +29,7 @@ INSERT into "notifiers" ("name", "class_name", "credentials_name") values
 CREATE table "boards" (
     "id" serial primary key,
     "name" varchar(255),
+    "alias" varchar(255) default null,
     "project_id" int default 0,
     "icon" varchar(255) default 'grid-1x2',
     "comment" text default null,
