@@ -126,8 +126,17 @@ git clone git@github.com:IgorSte/docker-compose_nginx-php-postgres.git
 git clone git@github.com:IgorSte/ResultsHub.git
 ```
 
-### 3. Start the stack
+### 3. Tune and start the stack
 
+In the file `/opt/docker-compose_nginx-php-postgres/docker/conf/nginx/default.conf` edit the `server_name` by adding the related domain, like:
+```
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name resultshub.example.com localhost;
+```
+
+Start the stack
 ```bash
 cd /opt/docker-compose_nginx-php-postgres/ && APP_PUBLIC_PATH=/opt/ResultsHub docker-compose up -d
 ```

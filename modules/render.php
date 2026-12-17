@@ -344,6 +344,7 @@
                                 data-scout-base-url="{$run_scout_base_url}"
                                 data-scout-set-filter="{$run_scout_set_filter}"
                                 data-executor-set-id="{$run['executor_set_id']}"
+                                data-executor-machine-id="{$run['executor_machine_id']}"
                                 data-manual-parser-id="{$run['manual_parser_id']}">
                                 <i class="bi bi-pencil"></i>
                             </button>
@@ -1362,6 +1363,30 @@
             <input type="text" id="run-start-parser-id" style="display: none" value="{$set_data['parser_id']}">
             <input type="text" id="run-start-machine-id" style="display: none" value="{$machine_data['id']}">
         HTML;
+
+        return $html;
+    }
+
+
+    function render_comments_history($commens_data)
+    {
+        $html ='';
+
+        if (count($commens_data) > 0) {
+            foreach ($commens_data as $data) {
+                $age_text = get_verbose_duration(time() - strtotime($data['create_time']));
+
+                $html .= <<<HTML
+                    <div>
+                        <textarea disabled rows="3" style="width: 100%">{$data['comment']}</textarea><br>
+                        <span class="comment-block small text-muted">{$age_text} ago</span>
+                    </div><br>
+                HTML;
+            }
+        }
+        else {
+            $html ='No history comments yet...';
+        }
 
         return $html;
     }

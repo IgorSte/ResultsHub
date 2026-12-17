@@ -279,4 +279,16 @@
 
         return null;
     }
+
+
+    function save_comment($id, $type, $comment)
+    {
+        global $db;
+
+        $row = $db->get_one("SELECT comment from {$type}s where id = $1", [$id]);
+
+        if ($row['comment'] != $comment) {
+            $db->insert("INSERT into comments ({$type}_id, comment) values ($1, $2)", [$id, $comment]);
+        }
+    }
 ?>
