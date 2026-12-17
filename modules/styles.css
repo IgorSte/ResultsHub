@@ -892,3 +892,9 @@ body {
 a {
     text-decoration: none !important;
 }
+
+.history_buttons {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}

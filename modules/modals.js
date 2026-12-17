@@ -160,7 +160,10 @@ function init_buttons()
             document.getElementById('board-edit-title').textContent = title;
             document.getElementById('board-edit-id').value = id;
             if (id == -1) document.getElementById('board-edit-id-verbose').innerHTML = 'not set yet';
-            else document.getElementById('board-edit-id-verbose').innerHTML = id;
+            else {
+                document.getElementById('board-edit-id-verbose').innerHTML = id;
+                document.getElementById('board-edit-url-verbose').href = '/?board_id=' + id;
+            }
             document.getElementById('board-edit-name').value = name;
             document.getElementById('board-edit-alias').value = alias;
             document.getElementById('board-edit-comment').value = comment;
@@ -169,6 +172,9 @@ function init_buttons()
             document.getElementById('board-edit-notifier_threshold').value = notifier_threshold;
             document.getElementById('board-edit-notifier_title').value = notifier_title;
             document.getElementById('board-edit-notifier_destination').value = notifier_destination;
+            
+            document.getElementById('board-edit-comment-history-button').setAttribute('data-entry-id', id);
+            document.getElementById('board-edit-comment-history-button').setAttribute('data-entry-name', name);
         });
     });
 
@@ -204,6 +210,9 @@ function init_buttons()
             document.getElementById('section-edit-color').value = color;
             document.getElementById('section-edit-color').style.background = 'linear-gradient(135deg, #ffffff 0%, ' + color + ' 100%)';
             document.getElementById('section-edit-board').value = board_id;
+
+            document.getElementById('section-edit-comment-history-button').setAttribute('data-entry-id', id);
+            document.getElementById('section-edit-comment-history-button').setAttribute('data-entry-name', name);
         });
     });
 
@@ -235,6 +244,9 @@ function init_buttons()
             document.getElementById('set-edit-git').value = git_url;
             document.getElementById('set-edit-local-artifacts').value = local_artifacts;
             document.getElementById('set-edit-commandline').value = commandline;
+
+            document.getElementById('set-edit-comment-history-button').setAttribute('data-entry-id', id);
+            document.getElementById('set-edit-comment-history-button').setAttribute('data-entry-name', name);
         });
     });
 
@@ -271,6 +283,9 @@ function init_buttons()
             document.getElementById('machine-edit-hc').value = hc_ip_port;
             document.getElementById('machine-edit-json').value = json;
             document.getElementById('machine-edit-comment').value = comment;
+
+            document.getElementById('machine-edit-comment-history-button').setAttribute('data-entry-id', id);
+            document.getElementById('machine-edit-comment-history-button').setAttribute('data-entry-name', name);
         });
     });
 
@@ -353,6 +368,7 @@ function init_buttons()
             const scout_base_url = this.getAttribute('data-scout-base-url');
             const scout_set_filter = this.getAttribute('data-scout-set-filter');
             const executor_set_id = this.getAttribute('data-executor-set-id');
+            const executor_machine_id = this.getAttribute('data-executor-machine-id');
             const manual_parser_id = this.getAttribute('data-manual-parser-id');
 
             if (id == -1) {
@@ -400,6 +416,42 @@ function init_buttons()
             document.getElementById('run-edit-executor-set').value = executor_set_id;
             document.getElementById('run-edit-executor-machine').value = executor_machine_id;
             document.getElementById('run-edit-manual-parser').value = manual_parser_id;
+
+            document.getElementById('run-edit-comment-history-button').setAttribute('data-entry-id', id);
+            document.getElementById('run-edit-comment-history-button').setAttribute('data-entry-name', name);
+        });
+    });
+
+
+    const commentsHistoryButtons = document.querySelectorAll('[data-bs-target="#commentsHistoryModal"]');
+    
+    commentsHistoryButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const id = this.getAttribute('data-entry-id');
+            const type = this.getAttribute('data-entry-type');
+            const name = this.getAttribute('data-entry-name');
+            
+            document.getElementById('comment-history-name').textContent = 'Comments history for ' + type + ': ' + name;
+            document.getElementById('comment-history-loader').style.display = 'block';
+            document.getElementById('comment-history-content').style.display = 'none';
+            
+            fetch(`/api/` + type + `_comment/${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {                
+                        document.getElementById('comment-history-content').innerHTML = data.data;
+                        document.getElementById('comment-history-loader').style.display = 'none';
+                    } else {
+                        showError(data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError('Connection error');
+                })
+                .finally(() => {
+                    document.getElementById('comment-history-content').style.display = 'block';
+                });
         });
     });
 }
