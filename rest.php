@@ -45,6 +45,21 @@
     elseif ($method == 'POST' && count($request) == 2 && $request[0] == 'run_refresh') {
         $response = rest_run_refresh_post();
     }
+    elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'board_comment') {
+        $response = rest_comment_history_get('board');
+    }
+    elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'section_comment') {
+        $response = rest_comment_history_get('section');
+    }
+    elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'run_comment') {
+        $response = rest_comment_history_get('run');
+    }
+    elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'set_comment') {
+        $response = rest_comment_history_get('set');
+    }
+    elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'machine_comment') {
+        $response = rest_comment_history_get('machine');
+    }
     elseif ($method == 'POST' && count($request) == 2 && $request[0] == 'run_comment') {
         $response = rest_run_comment_post();
     }
@@ -395,19 +410,39 @@
     }
 
 
+    function rest_comment_history_get($type)
+    {
+        global $request;
+        global $db;
+
+        $id = $request[1];
+        $comment_data = $db->get_all("SELECT * from comments where {$type}_id = $1 order by id desc", [$id]);
+        $data_html = render_comments_history($comment_data);
+
+        $response = [
+            'success' => true,
+            'data' => $data_html
+        ];
+
+        return $response;
+    }
+
+
     function rest_run_comment_post()
     {
         global $request;
         global $db;
 
-        $run_id = $request[1];
+        $id = $request[1];
         $payload = get_payload();
         $comment = $payload['comment'];
+
+        save_comment($id, 'run', $comment);
 
         $result = $db->query("UPDATE runs set 
             comment = $1,
             update_time = now()
-            where id = $run_id", [$comment]);
+            where id = $id", [$comment]);
         
         if ($result) {
             $response = [
@@ -591,6 +626,8 @@
             }
         }
 
+        save_comment($id, 'board', $comment);
+
         $result = $db->query("UPDATE boards set
             name = $1,
             alias = $2,
@@ -763,6 +800,8 @@
         $color = $payload['color'];
         $board_id = $payload['board_id'];
 
+        save_comment($id, 'section', $comment);
+
         $result = $db->query("UPDATE sections set
             name = $1,
             comment = $2,
@@ -880,6 +919,8 @@
         $local_artifacts = $payload['local_artifacts'];
         $commandline = $payload['commandline'];
 
+        save_comment($id, 'set', $comment);
+
         $result = $db->query("UPDATE sets set
             name = $1,
             parser_id = $parser_id,
@@ -889,6 +930,7 @@
             local_artifacts = '$local_artifacts',
             commandline = $4
         where id = $id", [$name, $comment, $json, $commandline]);
+
 
         if ($result > 0) {
             $data_html = render_sets();
@@ -1001,6 +1043,8 @@
         $json = $payload['json'];
         $hc_ip_port = $payload['hc_ip_port'];
         $board_id = $payload['board_id'];
+
+        save_comment($id, 'machine', $comment);
 
         $result = $db->query("UPDATE machines set
             name = $1,
@@ -1133,6 +1177,8 @@
         }
 
         $current_run = $db->get_one("SELECT r.section_id, s.board_id from runs as r, sections as s where r.id = $1 and r.section_id = s.id", [$id]);
+
+        save_comment($id, 'run', $comment);
 
         $result = $db->query("UPDATE runs set
             name = $1,

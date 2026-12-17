@@ -137,7 +137,7 @@
     <!-- MACHINES -->
     <div class="vr"></div>
     <div class="dropdown dropdown-modern mx-4">
-        <a href="?machines" class="btn rounded-pill btn-light <?= $machines_button_class ?>">
+        <a href="/?machines" class="btn rounded-pill btn-light <?= $machines_button_class ?>">
             <i class="bi bi-pc-display"></i>
             Machines
             <span class="badge bg-primary bg-opacity-10 text-primary ms-2"><?= $machines['count'] ?></span>
@@ -147,7 +147,7 @@
 
     <!-- SETS -->
     <div class="dropdown dropdown-modern mx-0">
-        <a href="?sets" class="btn rounded-pill btn-light <?= $sets_button_class ?>">
+        <a href="/?sets" class="btn rounded-pill btn-light <?= $sets_button_class ?>">
             <i class="bi bi-card-checklist"></i>
             Sets
             <span class="badge bg-primary bg-opacity-10 text-primary ms-2"><?= $sets['count'] ?></span>

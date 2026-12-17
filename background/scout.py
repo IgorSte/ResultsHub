@@ -128,6 +128,7 @@ else:
 
                 if in_progress:
                     new_last_build_checked = last_build_checked
+                    db.update(f"""UPDATE runs SET "update_time" = now() WHERE "id" = {run["id"]}""", ())
 
                 db.update(
                     f"""UPDATE runs SET

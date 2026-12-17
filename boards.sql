@@ -183,3 +183,26 @@ CREATE table "notifications" (
     "finish_time" timestamptz
 );
 CREATE index notifications_state_index on notifications (state);
+
+
+CREATE TABLE "comments" (
+    "id" serial primary key,
+    "run_id" int REFERENCES "runs"(id) ON DELETE CASCADE,
+    "board_id" int REFERENCES "boards"(id) ON DELETE CASCADE,
+    "section_id" int REFERENCES "sections"(id) ON DELETE CASCADE,
+    "set_id" int REFERENCES "sets"(id) ON DELETE CASCADE,
+    "machine_id" int REFERENCES "machines"(id) ON DELETE CASCADE,
+    "comment" text NOT NULL,
+    "user_id" int REFERENCES "users"(id) ON DELETE SET NULL,
+    "create_time" timestamptz NOT NULL DEFAULT now(),
+
+    CONSTRAINT comments_one_parent CHECK (
+        num_nonnulls("run_id", "board_id", "section_id", "set_id", "machine_id") = 1
+    )
+);
+
+CREATE INDEX comments_run_idx ON "comments" ("run_id", "create_time" DESC) WHERE "run_id" IS NOT NULL;
+CREATE INDEX comments_board_idx ON "comments" ("board_id", "create_time" DESC) WHERE "board_id" IS NOT NULL;
+CREATE INDEX comments_section_idx ON "comments" ("section_id", "create_time" DESC) WHERE "section_id" IS NOT NULL;
+CREATE INDEX comments_set_idx ON "comments" ("set_id", "create_time" DESC) WHERE "set_id" IS NOT NULL;
+CREATE INDEX comments_machine_idx ON "comments" ("machine_id", "create_time" DESC) WHERE "machine_id" IS NOT NULL;
