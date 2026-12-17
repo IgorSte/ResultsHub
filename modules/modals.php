@@ -17,23 +17,23 @@
             <!-- Empty modal placeholder -->
             <div id="run-details-loader" class="skeleton-table-loader p-3">
 
-            <!-- Table header -->
-            <div class="skeleton-header-row">
-                <div class="skeleton-cell skeleton-label" style='background: none'></div>
-                <?php for ($ii = 0; $ii < 5; $ii++) { ?>
-                    <div class="skeleton-cell skeleton-value"></div>
-                <?php } ?>
-            </div>
-
-            <?php for ($i = 0; $i < 5; $i++) { ?>
-                <div class="skeleton-row">
-                    <div class="skeleton-cell skeleton-label"></div>
+                <!-- Table header -->
+                <div class="skeleton-header-row">
+                    <div class="skeleton-cell skeleton-label" style='background: none'></div>
                     <?php for ($ii = 0; $ii < 5; $ii++) { ?>
                         <div class="skeleton-cell skeleton-value"></div>
                     <?php } ?>
                 </div>
-            <?php } ?>
-        </div>
+
+                    <?php for ($i = 0; $i < 5; $i++) { ?>
+                        <div class="skeleton-row">
+                            <div class="skeleton-cell skeleton-label"></div>
+                            <?php for ($ii = 0; $ii < 5; $ii++) { ?>
+                                <div class="skeleton-cell skeleton-value"></div>
+                            <?php } ?>
+                        </div>
+                    <?php } ?>
+            </div>
             
             <!-- Footer with buttons -->
             <div class="modal-footer" style="border-top: 1px solid rgba(0,0,0,0.03); border-radius: 0 0 20px 20px;">
@@ -175,7 +175,7 @@
                             id="board-edit-name" 
                             name="name"
                             placeholder="Enter the board's name...">
-                    <div class="form-hint">Board ID is: <span id="board-edit-id-verbose"></span></div>
+                    <div class="form-hint">Board ID is: <span id="board-edit-id-verbose"></span>&nbsp;|&nbsp;<a id="board-edit-url-verbose" href="">Permanent link</a></div>
                 </div>
 
                 <div class="form-group mb-4">
@@ -202,7 +202,17 @@
                                 name="comment"
                                 rows="7"
                                 placeholder="Enter description of the board..."></textarea>
-                    <div class="form-hint">Supports MD and HTML tags</div>
+                    <div class="form-hint history_buttons">Supports MD and HTML tags
+                        <button class="btn btn-light btn-sm rounded-pill p-0" style="width: 68px; height: 24px;"
+                                id="board-edit-comment-history-button"
+                                title="Comments history modal"
+                                data-bs-toggle="modal"
+                                data-entry-id=""
+                                data-entry-type="board"
+                                data-entry-name=""
+                                data-bs-target="#commentsHistoryModal">history
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Dropdown-list -->
@@ -350,7 +360,17 @@
                                 name="comment"
                                 rows="5"
                                 placeholder="Enter description of the secion..."></textarea>
-                    <div class="form-hint">Supports MD and HTML tags</div>
+                    <div class="form-hint history_buttons">Supports MD and HTML tags
+                        <button class="btn btn-light btn-sm rounded-pill p-0" style="width: 68px; height: 24px;"
+                                id="section-edit-comment-history-button"
+                                title="Comments history modal"
+                                data-bs-toggle="modal"
+                                data-entry-id=""
+                                data-entry-type="section"
+                                data-entry-name=""
+                                data-bs-target="#commentsHistoryModal">history
+                        </button>
+                    </div>
                 </div>
 
                 <div class="form-group mb-4">
@@ -517,7 +537,17 @@
                                 name="comment"
                                 rows="4"
                                 placeholder="Enter description of the secion..."></textarea>
-                    <div class="form-hint">Supports MD and HTML tags</div>
+                    <div class="form-hint history_buttons">Supports MD and HTML tags
+                        <button class="btn btn-light btn-sm rounded-pill p-0" style="width: 68px; height: 24px;"
+                                id="set-edit-comment-history-button"
+                                title="Comments history modal"
+                                data-bs-toggle="modal"
+                                data-entry-id=""
+                                data-entry-type="set"
+                                data-entry-name=""
+                                data-bs-target="#commentsHistoryModal">history
+                        </button>
+                    </div>
                 </div>
 
                 <input type="text" id="set-edit-id" style="display: none">
@@ -620,7 +650,17 @@
                                 name="comment"
                                 rows="4"
                                 placeholder="Enter description of the secion..."></textarea>
-                    <div class="form-hint">Supports MD and HTML tags</div>
+                    <div class="form-hint history_buttons">Supports MD and HTML tags
+                        <button class="btn btn-light btn-sm rounded-pill p-0" style="width: 68px; height: 24px;"
+                                id="machine-edit-comment-history-button"
+                                title="Comments history modal"
+                                data-bs-toggle="modal"
+                                data-entry-id=""
+                                data-entry-type="machine"
+                                data-entry-name=""
+                                data-bs-target="#commentsHistoryModal">history
+                        </button>
+                    </div>
                 </div>
 
                 <input type="text" id="machine-edit-id" style="display: none">
@@ -706,7 +746,17 @@
                                 name="comment"
                                 rows="4"
                                 placeholder="Enter description of the secion..."></textarea>
-                    <div class="form-hint">Supports MD and HTML tags</div>
+                    <div class="form-hint history_buttons">Supports MD and HTML tags
+                        <button class="btn btn-light btn-sm rounded-pill p-0" style="width: 68px; height: 24px;"
+                                id="run-edit-comment-history-button"
+                                title="Comments history modal"
+                                data-bs-toggle="modal"
+                                data-entry-id=""
+                                data-entry-type="run"
+                                data-entry-name=""
+                                data-bs-target="#commentsHistoryModal">history
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Dropdown-list -->
@@ -986,6 +1036,54 @@
             <div id="notifications-loader" class="skeleton-table-loader p-3">
 
             <!-- Table header -->
+                <div class="skeleton-header-row">
+                    <div class="skeleton-cell skeleton-label" style='background: none'></div>
+                    <?php for ($ii = 0; $ii < 5; $ii++) { ?>
+                        <div class="skeleton-cell skeleton-value"></div>
+                    <?php } ?>
+                </div>
+
+                <?php for ($i = 0; $i < 5; $i++) { ?>
+                    <div class="skeleton-row">
+                        <div class="skeleton-cell skeleton-label"></div>
+                        <?php for ($ii = 0; $ii < 5; $ii++) { ?>
+                            <div class="skeleton-cell skeleton-value"></div>
+                        <?php } ?>
+                    </div>
+                <?php } ?>
+            </div>
+            
+            <!-- Footer with buttons -->
+            <div class="modal-footer" style="border-top: 1px solid rgba(0,0,0,0.03); border-radius: 0 0 20px 20px;">
+                <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg me-2"></i>Close
+                </button>                
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="commentsHistoryModal" tabindex="-1" aria-labelledby="commentsHistoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content" style="border-radius: 20px; border: none; box-shadow: 0 20px 40px rgba(0,0,0,0.1);">
+            
+            <!-- Header with gradient -->
+            <div class="modal-header" style="background: linear-gradient(135deg, #f8faff, #ffffff); border-bottom: 1px solid rgba(0,0,0,0.03); border-radius: 20px 20px 0 0;">
+                <h5 class="modal-title fw-bold" id="commentsHistoryModalLabel">
+                    <i class="bi bi-info-circle me-2" style="color: #3b82f6;"></i>
+                    <span class="fw-semibold fs-5" id="comment-history-name"></span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <!-- Main body -->
+            <div id="comment-history-content" class="modal-body p-4"></div>
+
+            <!-- Empty modal placeholder -->
+            <div id="comment-history-loader" class="skeleton-table-loader p-3">
+
+            <!-- Table header -->
             <div class="skeleton-header-row">
                 <div class="skeleton-cell skeleton-label" style='background: none'></div>
                 <?php for ($ii = 0; $ii < 5; $ii++) { ?>
@@ -993,18 +1091,21 @@
                 <?php } ?>
             </div>
 
-            <?php for ($i = 0; $i < 5; $i++) { ?>
-                <div class="skeleton-row">
-                    <div class="skeleton-cell skeleton-label"></div>
-                    <?php for ($ii = 0; $ii < 5; $ii++) { ?>
-                        <div class="skeleton-cell skeleton-value"></div>
-                    <?php } ?>
-                </div>
-            <?php } ?>
-        </div>
+                <?php for ($i = 0; $i < 5; $i++) { ?>
+                    <div class="skeleton-row">
+                        <div class="skeleton-cell skeleton-label"></div>
+                        <?php for ($ii = 0; $ii < 5; $ii++) { ?>
+                            <div class="skeleton-cell skeleton-value"></div>
+                        <?php } ?>
+                    </div>
+                <?php } ?>
+            </div>
             
             <!-- Footer with buttons -->
             <div class="modal-footer" style="border-top: 1px solid rgba(0,0,0,0.03); border-radius: 0 0 20px 20px;">
+                <!-- <button type="button" class="btn btn-primary rounded-pill px-4" id="viewFullReportBtn">
+                    <i class="bi bi-download me-2"></i>CSV
+                </button> -->
                 <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">
                     <i class="bi bi-x-lg me-2"></i>Close
                 </button>                
