@@ -132,6 +132,11 @@
                 <td colspan=8>
                     State: <span class="data-badge" style="{$state_color}">{$state_verbose}</span>&nbsp;|&nbsp;
         HTML; 
+
+        if ($executor['start_time']) {
+            $start_time = strtotime($executor['start_time']);
+            $html .= 'started <span class="data-badge age-badge">'.get_verbose_duration(time() - $start_time).'</span> ago&nbsp;|&nbsp';
+        }
         
         if ($print_run) $html .= 'Run: <span class="data-badge">'.$executor['run_name'].'</span>';
         if ($print_machine) $html .= 'Machine: <span class="data-badge">'.$executor['machine_name'].'</span>';
