@@ -15,10 +15,11 @@ INSERT into "sections" ("board_id", "name", "comment", "color", "sort_order") va
     (1, 'Demo two', 'some comment', '#cbffcb', 1);
 
 
-INSERT into "runs" ("section_id", "name", "tags", "comment", "sort_order") values
-    (1, 'Demo Run', 'tag one,two', 'MD is **supported** in the comments', 1),
-    (1, 'Demo Smoke', 'tag one,two', 'some comment', 2),
-    (2, 'Demo Two', 'tag one,two', 'some comment', 3);
+INSERT into "runs" ("section_id", "name", "tags", "comment", "sort_order", "mode", "executor_set_id", "executor_machine_id", "executor_id") values
+    (1, 'Demo Run', 'tag one,two', 'MD is **supported** in the comments', 1, 0, null, null, null),
+    (1, 'Demo Smoke', 'tag one,two', 'some comment', 2, 0, null, null, null),
+    (1, 'Executor One', 'automation', 'running something', 3, 1, 1, 1, 1),
+    (2, 'Demo Two', 'tag one,two', 'some comment', 3, 0, null, null, null);
 
 
 INSERT into "machines" ("name", "board_id", "hc_ip_port", "comment") values 
@@ -31,3 +32,7 @@ INSERT into "sets" ("name", "git_url", "local_artifacts", "comment", "commandlin
     ('Set 1', '', './local_artifacts/test_one.py', 'Default set', 
         'poetry run python3 -m pytest test_one.py -v --capture=tee-sys --alluredir ./allure-results --clean-alluredir'),
     ('Set 2', 'https://github.com/IgorSte/ResultsHub', '', 'Set 2', '');
+
+
+INSERT into "executors" ("state", "start_time", "run_id", "set_id", "machine_id", "log_file_path") values 
+    (20, now(), 3, 1, 1, 'q');

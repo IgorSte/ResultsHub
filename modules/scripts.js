@@ -1,6 +1,6 @@
 function save_new_order(type, ids_list)
 {
-    fetch(`api/order/` + type,
+    fetch(`/api/order/` + type,
     {
         method: 'PATCH',
         headers: {
