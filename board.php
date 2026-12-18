@@ -61,10 +61,33 @@
             <span class="fw-semibold">About the dashboard</span>
         </div>
     </div>
-    <div class="p-4">
+    <div class="px-4">
         <div class="row">
-            <div class="p-3">
-                <?= parse_comment($board['comment']) ?>
+            <div id="board_comment" class="edit_comment_buttons p-3 pb-4">
+                <span id="board_comment_parsed" style="flex: 1;"><?= parse_comment($board['comment']) ?></span>
+                <button type="button" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;"
+                    title="Edit the comment"
+                    onclick="
+                        document.getElementById('board_comment').style.display = 'none';
+                        document.getElementById('board_comment_edit').style.display = 'block';"
+                    >
+                    <i class="bi bi-chat"></i>
+                </button>
+            </div>
+            <div id="board_comment_edit" style="display: none" class="p-3">
+                <textarea class="form-control" id="board_comment_row" rows=12 style="width: 100%"><?= $board['comment'] ?></textarea>
+                <span class="d-flex justify-content-end gap-2 mt-2">
+                    <button type="button" class="btn btn-primary rounded-pill px-4" id="project_edit_save" onclick="board_comment_save(<?= $board['id'] ?>)">
+                        <i class="bi bi-disc me-2"></i>Save
+                    </button>
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal"
+                        onclick="
+                            document.getElementById('board_comment').style.display = 'flex';
+                            document.getElementById('board_comment_edit').style.display = 'none';"
+                        >
+                        <i class="bi bi-x-lg me-2"></i>Close
+                    </button>   
+                </span>
             </div>
         </div>
     </div>

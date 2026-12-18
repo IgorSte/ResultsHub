@@ -414,8 +414,32 @@
                         </button>
                     </div>
                 </div>
-                <div class="px-4 pt-3 pb-1">
-                    <span class="comment-block">{$section_comment_html}</span>
+                <div id="section_comment_{$section['id']}" class="edit_comment_buttons px-4 pt-3 pb-1">
+                    <span id="section_comment_parsed_{$section['id']}" class="comment-block" style="flex: 1;">{$section_comment_html}</span>
+                    <button type="button" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;"
+                        title="Edit the comment"
+                        onclick="
+                            document.getElementById('section_comment_{$section['id']}').style.display = 'none';
+                            document.getElementById('section_comment_edit_{$section['id']}').style.display = 'block';"
+                        >
+                        <i class="bi bi-chat"></i>
+                    </button>
+                </div>
+
+                <div id="section_comment_edit_{$section['id']}" style="display: none" class="p-3">
+                    <textarea class="form-control" id="section_comment_row_{$section['id']}" rows=8 style="width: 100%">{$section['comment']}</textarea>
+                    <span class="d-flex justify-content-end gap-2 mt-2">
+                        <button type="button" class="btn btn-primary rounded-pill px-4" id="project_edit_save" onclick="section_comment_save({$section['id']})">
+                            <i class="bi bi-disc me-2"></i>Save
+                        </button>
+                        <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal"
+                            onclick="
+                                document.getElementById('section_comment_{$section['id']}').style.display = 'flex';
+                                document.getElementById('section_comment_edit_{$section['id']}').style.display = 'none';"
+                            >
+                            <i class="bi bi-x-lg me-2"></i>Close
+                        </button>
+                    </span>
                 </div>
 
                 <div class="p-3">
@@ -1378,6 +1402,7 @@
         $html ='';
 
         if (count($commens_data) > 0) {
+            $html ='<div>Below is the list of previous comments:</div><br>';
             foreach ($commens_data as $data) {
                 $age_text = get_verbose_duration(time() - strtotime($data['create_time']));
 
