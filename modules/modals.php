@@ -200,7 +200,7 @@
                     <textarea class="form-control rundetails-textarea" 
                                 id="board-edit-comment" 
                                 name="comment"
-                                rows="7"
+                                rows="6"
                                 placeholder="Enter description of the board..."></textarea>
                     <div class="form-hint history_buttons">Supports MD and HTML tags
                         <button class="btn btn-light btn-sm rounded-pill p-0" style="width: 68px; height: 24px;"
@@ -210,8 +210,7 @@
                                 data-entry-id=""
                                 data-entry-type="board"
                                 data-entry-name=""
-                                data-bs-target="#commentsHistoryModal">history
-                        </button>
+                                data-bs-target="#commentsHistoryModal">history</button>
                     </div>
                 </div>
 
@@ -270,9 +269,11 @@
                             <option value="99">99%</option>
                             <option value="95">95%</option>
                             <option value="90">90%</option>
+                            <option value="85">85%</option>
                             <option value="80">80%</option>
+                            <option value="75">75%</option>
                             <option value="70">70%</option>
-                            <option value="0">0%</option>
+                            <option value="65">65%</option>
                         </select>
                         <div class="form-hint">When the passrate is equal or lower - the notification will be sent</div>
                     </div>
@@ -368,8 +369,7 @@
                                 data-entry-id=""
                                 data-entry-type="section"
                                 data-entry-name=""
-                                data-bs-target="#commentsHistoryModal">history
-                        </button>
+                                data-bs-target="#commentsHistoryModal">history</button>
                     </div>
                 </div>
 
@@ -545,8 +545,7 @@
                                 data-entry-id=""
                                 data-entry-type="set"
                                 data-entry-name=""
-                                data-bs-target="#commentsHistoryModal">history
-                        </button>
+                                data-bs-target="#commentsHistoryModal">history</button>
                     </div>
                 </div>
 
@@ -658,8 +657,7 @@
                                 data-entry-id=""
                                 data-entry-type="machine"
                                 data-entry-name=""
-                                data-bs-target="#commentsHistoryModal">history
-                        </button>
+                                data-bs-target="#commentsHistoryModal">history</button>
                     </div>
                 </div>
 
@@ -754,8 +752,7 @@
                                 data-entry-id=""
                                 data-entry-type="run"
                                 data-entry-name=""
-                                data-bs-target="#commentsHistoryModal">history
-                        </button>
+                                data-bs-target="#commentsHistoryModal">history</button>
                     </div>
                 </div>
 
