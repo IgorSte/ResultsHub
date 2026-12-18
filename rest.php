@@ -48,20 +48,26 @@
     elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'board_comment') {
         $response = rest_comment_history_get('board');
     }
+    elseif ($method == 'PATCH' && count($request) == 2 && $request[0] == 'board_comment') {
+        $response = rest_comment_patch('board');
+    }
     elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'section_comment') {
         $response = rest_comment_history_get('section');
     }
+    elseif ($method == 'PATCH' && count($request) == 2 && $request[0] == 'section_comment') {
+        $response = rest_comment_patch('section');
+    }
     elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'run_comment') {
         $response = rest_comment_history_get('run');
+    }
+    elseif ($method == 'PATCH' && count($request) == 2 && $request[0] == 'run_comment') {
+        $response = rest_comment_patch('run');
     }
     elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'set_comment') {
         $response = rest_comment_history_get('set');
     }
     elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'machine_comment') {
         $response = rest_comment_history_get('machine');
-    }
-    elseif ($method == 'POST' && count($request) == 2 && $request[0] == 'run_comment') {
-        $response = rest_run_comment_post();
     }
     elseif ($method == 'GET' && count($request) == 2 && $request[0] == 'executor_log') {
         $response = executor_log_get();
@@ -428,7 +434,7 @@
     }
 
 
-    function rest_run_comment_post()
+    function rest_comment_patch($type)
     {
         global $request;
         global $db;
@@ -437,17 +443,17 @@
         $payload = get_payload();
         $comment = $payload['comment'];
 
-        save_comment($id, 'run', $comment);
+        save_comment($id, $type, $comment);
 
-        $result = $db->query("UPDATE runs set 
-            comment = $1,
-            update_time = now()
+        $result = $db->query("UPDATE {$type}s set 
+            comment = $1
             where id = $id", [$comment]);
         
         if ($result) {
+            $data = parse_comment($comment);
             $response = [
                 'success' => true,
-                'data' => ''
+                'data' => $data
             ];
         }
         else {
