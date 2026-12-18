@@ -628,6 +628,76 @@ function board_edit_save(do_delete = false)
 }
 
 
+function board_comment_save(id)
+{
+    const comment = document.getElementById('board_comment_row').value;
+
+    fetch(`/api/board_comment/${id}`,
+    {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            comment: comment
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccess('Saved')
+
+            if (data.data) {
+                document.getElementById('board_comment').style.display = 'flex';
+                document.getElementById('board_comment_edit').style.display = 'none';
+                document.getElementById('board_comment_parsed').innerHTML = data.data;
+            }
+        } else {
+            showError(data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showError('Connection error');
+    })
+}
+
+
+function section_comment_save(id)
+{
+    const comment = document.getElementById('section_comment_row_' + id).value;
+
+    fetch(`/api/section_comment/${id}`,
+    {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            comment: comment
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showSuccess('Saved')
+
+            if (data.data) {
+                document.getElementById('section_comment_' + id).style.display = 'flex';
+                document.getElementById('section_comment_edit_' + id).style.display = 'none';
+                document.getElementById('section_comment_parsed_' + id).innerHTML = data.data;
+            }
+        } else {
+            showError(data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showError('Connection error');
+    })
+}
+
+
 function board_check_alias()
 {   
     const id = document.getElementById('board-edit-id').value;
