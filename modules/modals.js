@@ -1,5 +1,16 @@
 function init_buttons()
 {
+    function comment_textarea_resize(ta) {
+        var rows = ta.value.split('\n').length;
+        if (rows < 5) rows = 5;
+        if (rows > 20) rows = 17;
+        ta.setAttribute('rows', rows);
+    }
+
+    document.querySelectorAll('.comment_textarea').forEach(ta => {
+        comment_textarea_resize(ta);
+    });
+
     const detailButtons = document.querySelectorAll('[data-bs-target="#runDetailsModal"]');
     
     detailButtons.forEach(button => {
@@ -595,20 +606,25 @@ function board_edit_save(do_delete = false)
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                showSuccess('Saved')
+                showSuccess('Saved');
 
+                var new_url = document.location.href;
                 if (!do_delete) {
                     if (alias) {
-                        document.location.href = '/board/' + alias;
+                        new_url = '/board/' + alias;
                     }
                     else {
-                        if (id > 0) document.location.href = '/?board_id=' + id;
-                        else document.location.href = '/?board_id=' + data.new_id;
+                        if (id > 0) new_url = '/?board_id=' + id;
+                        else new_url = '/?board_id=' + data.new_id;
                     }
                 }
                 else {
-                    document.location.href = '/';
+                    new_url = '/';
                 }
+
+                setTimeout(() => {
+                    document.location.href = new_url
+                }, 1000);
             } else {
                 showError(data.error);
             }
@@ -647,11 +663,9 @@ function board_comment_save(id)
         if (data.success) {
             showSuccess('Saved')
 
-            if (data.data) {
-                document.getElementById('board_comment').style.display = 'flex';
-                document.getElementById('board_comment_edit').style.display = 'none';
-                document.getElementById('board_comment_parsed').innerHTML = data.data;
-            }
+            document.getElementById('board_comment').style.display = 'flex';
+            document.getElementById('board_comment_edit').style.display = 'none';
+            document.getElementById('board_comment_parsed').innerHTML = data.data;
         } else {
             showError(data.error);
         }
@@ -682,11 +696,9 @@ function section_comment_save(id)
         if (data.success) {
             showSuccess('Saved')
 
-            if (data.data) {
-                document.getElementById('section_comment_' + id).style.display = 'flex';
-                document.getElementById('section_comment_edit_' + id).style.display = 'none';
-                document.getElementById('section_comment_parsed_' + id).innerHTML = data.data;
-            }
+            document.getElementById('section_comment_' + id).style.display = 'flex';
+            document.getElementById('section_comment_edit_' + id).style.display = 'none';
+            document.getElementById('section_comment_parsed_' + id).innerHTML = data.data;
         } else {
             showError(data.error);
         }
