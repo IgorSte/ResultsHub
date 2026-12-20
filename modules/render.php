@@ -733,7 +733,7 @@
         global $executor_states_verbose;
         global $state_colors;
 
-        $max_details_count = 25;
+        $limit = 50;
         $html_data = '';
 
         $executors = $db->get_all("SELECT
@@ -746,10 +746,15 @@
             LEFT JOIN machines m ON m.id = e.machine_id
             LEFT JOIN parsers p ON p.id = e.parser_id
             WHERE e.machine_id = $1
-            ORDER BY e.id DESC;", [$machine_id]);
+            ORDER BY e.id DESC LIMIT $limit;", [$machine_id]);
 
         if ($executors)
         {
+            if (count($executors) < $limit)
+                $html_data .= '<div><b>Below is the list of all previous executions:</b></div><br>';
+            else
+                $html_data .= '<div><b>Below is the list of previous '.count($executors).' executions:</b></div><br>';
+
             $html_data .= <<<HTML
                 <div id="machine_executors_div_{$machine_id}">
                     <table class="table-modern table-executors w-100">
@@ -769,7 +774,7 @@
                         <tbody>
             HTML;
 
-            foreach (array_slice($executors, 0, $max_details_count) as $executor)
+            foreach ($executors as $executor)
             {
                 $state_verbose = $executor_states_verbose[$executor['state']];
                 $state_color = $state_colors[$executor['state']];
@@ -852,7 +857,7 @@
         global $notification_states_verbose;
         global $state_colors;
 
-        $max_details_count = 25;
+        $limit = 50;
         $html_data = '';
 
         $notifications = $db->get_all("SELECT
@@ -864,10 +869,15 @@
             LEFT JOIN runs r ON r.id = n.run_id
             LEFT JOIN boards b ON b.id = n.board_id
             LEFT JOIN notifiers nr ON nr.id = n.notifier_id
-            ORDER BY n.id DESC;", []);
+            ORDER BY n.id DESC LIMIT $limit;", []);
 
         if ($notifications)
         {
+            if (count($notifications) < $limit)
+                $html_data .= '<div><b>Below is the list of all previous notifications:</b></div><br>';
+            else
+                $html_data .= '<div><b>Below is the list of previous '.count($notifications).' notifications:</b></div><br>';
+
             $html_data .= <<<HTML
                 <div id="notifications_div">
                     <table class="table-modern table-executors w-100">
@@ -886,7 +896,7 @@
                         <tbody>
             HTML;
 
-            foreach (array_slice($notifications, 0, $max_details_count) as $notification)
+            foreach ($notifications as $notification)
             {
                 $state_verbose = $notification_states_verbose[$notification['state']];
                 $state_color = $state_colors[$notification['state']];
@@ -1399,16 +1409,24 @@
     }
 
 
-    function render_comments_history($commens_data)
+    function render_comments_history($type, $id)
     {
-        $html ='';
+        global $db;
+        $limit = 50;
+
+        $commens_data = $db->get_all("SELECT * from comments where {$type}_id = $1 order by id desc limit $limit", [$id]);
+        $html_data ='';
 
         if (count($commens_data) > 0) {
-            $html ='<div>Below is the list of previous comments:</div><br>';
+            if (count($commens_data) < $limit)
+                $html_data .= '<div><b>Below is the list of all previous comments:</b></div><br>';
+            else
+                $html_data .= '<div><b>Below is the list of previous '.count($commens_data).' comments:</b></div><br>';
+
             foreach ($commens_data as $data) {
                 $age_text = get_verbose_duration(time() - strtotime($data['create_time']));
 
-                $html .= <<<HTML
+                $html_data .= <<<HTML
                     <div>
                         <textarea disabled rows="3" style="width: 100%">{$data['comment']}</textarea><br>
                         <span class="comment-block small text-muted">{$age_text} ago</span>
@@ -1417,10 +1435,10 @@
             }
         }
         else {
-            $html ='No history comments yet...';
+            $html_data ='No history comments yet...';
         }
 
-        return $html;
+        return $html_data;
     }
 
 ?>

@@ -419,11 +419,9 @@
     function rest_comment_history_get($type)
     {
         global $request;
-        global $db;
 
         $id = $request[1];
-        $comment_data = $db->get_all("SELECT * from comments where {$type}_id = $1 order by id desc", [$id]);
-        $data_html = render_comments_history($comment_data);
+        $data_html = render_comments_history($type, $id);
 
         $response = [
             'success' => true,

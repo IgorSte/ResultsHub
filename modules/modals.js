@@ -3,7 +3,7 @@ function init_buttons()
     function comment_textarea_resize(ta) {
         var rows = ta.value.split('\n').length;
         if (rows < 5) rows = 5;
-        if (rows > 20) rows = 17;
+        if (rows > 15) rows = 15;
         ta.setAttribute('rows', rows);
     }
 
