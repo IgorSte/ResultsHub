@@ -517,7 +517,7 @@
 
                 <div class="form-group mb-4">
                     <label for="record-comment" class="form-label">
-                        <i class="bi bi-chat me-2"></i>
+                        <i class="bi bi-filetype-json me-2"></i>
                         set.json
                     </label>
                     <textarea class="form-control rundetails-textarea" 
@@ -629,7 +629,7 @@
 
                 <div class="form-group mb-4">
                     <label for="record-comment" class="form-label">
-                        <i class="bi bi-chat me-2"></i>
+                        <i class="bi bi-filetype-json me-2"></i>
                         machine.json
                     </label>
                     <textarea class="form-control rundetails-textarea" 
