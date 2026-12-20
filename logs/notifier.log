@@ -1,0 +1,42 @@
+[2026-11-27 12:59:44] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 12:59:44] [DEBUG] [Notifier] Processing notification 1: i.stepenko@arenadata.io
+[2026-11-27 13:05:07] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 13:05:07] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 13:05:23] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 13:05:23] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 13:07:43] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 13:07:43] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 13:07:54] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 13:07:54] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 13:11:40] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 13:11:40] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 13:13:07] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 13:13:07] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 13:13:34] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 13:13:34] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 13:14:25] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 13:14:25] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 13:16:33] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 13:16:33] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 13:17:07] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 13:17:07] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 13:17:28] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 13:17:28] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 13:17:28] [INFO] [Notifier] Done
+[2026-11-27 14:52:46] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 14:52:46] [DEBUG] [Notifier] Processing notification. ID: 1, state: 1
+[2026-11-27 14:52:46] [DEBUG] [Notifier] Exception thrown while processing notification 1
+[2026-11-27 14:52:46] [DEBUG] [Notifier] Will do another attempt next time for notificaion 1
+[2026-11-27 14:52:46] [INFO] [Notifier] Done
+[2026-11-27 14:53:18] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 14:53:18] [DEBUG] [Notifier] Processing notification. ID: 1, state: 2
+[2026-11-27 14:53:18] [DEBUG] [Notifier] Exception thrown while processing notification 1: list indices must be integers or slices, not str
+[2026-11-27 14:53:18] [DEBUG] [Notifier] Will do another attempt next time for notificaion 1
+[2026-11-27 14:53:18] [INFO] [Notifier] Done
+[2026-11-27 14:53:47] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 14:53:47] [DEBUG] [Notifier] Processing notification. ID: 1, state: 3
+[2026-11-27 14:55:46] [DEBUG] [Notifier] Starting new iteration
+[2026-11-27 14:55:46] [DEBUG] [Notifier] Processing notification. ID: 1, state: 3
+[2026-11-27 14:55:46] [DEBUG] [Notifier] Sending notification 1 to i.stepenko@arenadata.io
+[2026-11-27 14:55:47] [DEBUG] [Notifier] Notification 1 send succesfully
+[2026-11-27 14:55:47] [INFO] [Notifier] Done
