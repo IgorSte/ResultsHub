@@ -371,6 +371,8 @@
         $section_color = escape_string($section['color']);
         $section_comment = escape_string($section['comment']);
         $section_comment_html = parse_comment($section['comment']);
+        $section_comment_style = '';
+        if (!$section_comment_html) $section_comment_style = 'display: none';
 
         $html = <<<HTML
             <div id="section_div_{$section['id']}" class="section_div table-wrapper modern-card mb-4" data-section-id="{$section['id']}">
@@ -414,7 +416,7 @@
                         </button>
                     </div>
                 </div>
-                <div id="section_comment_{$section['id']}" class="edit_comment_buttons px-4 pt-3 pb-1">
+                <div id="section_comment_{$section['id']}" class="edit_comment_buttons px-4 pt-3 pb-1" style="{$section_comment_style}">
                     <span id="section_comment_parsed_{$section['id']}" class="comment-block" style="flex: 1;">{$section_comment_html}</span>
                     <button type="button" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;"
                         title="Edit the comment"
@@ -427,7 +429,7 @@
                 </div>
 
                 <div id="section_comment_edit_{$section['id']}" style="display: none" class="p-3">
-                    <textarea class="form-control" id="section_comment_row_{$section['id']}" rows=8 style="width: 100%">{$section['comment']}</textarea>
+                    <textarea class="form-control comment_textarea" id="section_comment_row_{$section['id']}" rows=8 style="width: 100%">{$section['comment']}</textarea>
                     <span class="d-flex justify-content-end gap-2 mt-2">
                         <button type="button" class="btn btn-primary rounded-pill px-4" id="project_edit_save" onclick="section_comment_save({$section['id']})">
                             <i class="bi bi-disc me-2"></i>Save
@@ -1360,7 +1362,7 @@
             </div>
 
             <div class="form-group mb-4">
-                <label for="record-comment" class="form-label"><i class="bi bi-chat me-2"></i>
+                <label for="record-comment" class="form-label"><i class="bi bi-filetype-json me-2"></i>
                     set.json
                 </label>
                 <textarea class="form-control rundetails-textarea" id="run-start-set-json" rows="7"
@@ -1380,7 +1382,7 @@
             </div>
 
             <div class="form-group mb-4">
-                <label for="record-comment" class="form-label"><i class="bi bi-chat me-2"></i>
+                <label for="record-comment" class="form-label"><i class="bi bi-filetype-json me-2"></i>
                     machine.json
                 </label>
                 <textarea class="form-control rundetails-textarea" id="run-start-machine-json" rows="7"

@@ -75,7 +75,7 @@
                 </button>
             </div>
             <div id="board_comment_edit" style="display: none" class="p-3">
-                <textarea class="form-control" id="board_comment_row" rows=12 style="width: 100%"><?= $board['comment'] ?></textarea>
+                <textarea class="form-control comment_textarea" id="board_comment_row" rows=12 style="width: 100%"><?= $board['comment'] ?></textarea>
                 <span class="d-flex justify-content-end gap-2 mt-2">
                     <button type="button" class="btn btn-primary rounded-pill px-4" id="project_edit_save" onclick="board_comment_save(<?= $board['id'] ?>)">
                         <i class="bi bi-disc me-2"></i>Save
