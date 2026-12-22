@@ -124,7 +124,7 @@
 
         $view_log = '';
         if ($executor['log_file_path'])
-            $view_log = '| <a href="api/executor_log/'.$executor['id'].'" target="_blank">View Log</a>';
+            $view_log = '| <a href="/api/executor_log/'.$executor['id'].'" target="_blank">View Log</a>';
 
         $html = <<<HTML
             <tr id="run_progress_tr_{$executor['run_id']}" class="small text-muted progress-tr">
@@ -785,7 +785,7 @@
 
                 $log_link = '<span class="small text-muted">-</span>';
                 if ($executor['log_file_path'] || $executor['execution_log'])
-                    $log_link = '<a href="api/executor_log/'.$executor['id'].'" target="_blank" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;" title="View execution log"><i class="bi bi-file-text"></i></a>';
+                    $log_link = '<a href="/api/executor_log/'.$executor['id'].'" target="_blank" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;" title="View execution log"><i class="bi bi-file-text"></i></a>';
 
                 $start_time = '-';
                 if ($executor['start_time'])
@@ -927,7 +927,7 @@
 
                 $notification_link = '<span class="small text-muted">-</span>';
                 if ($notification['data'])
-                    $notification_link = '<a href="api/notification/'.$notification['id'].'" target="_blank" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;" title="View execution log"><i class="bi bi-file-text"></i></a>';
+                    $notification_link = '<a href="/api/notification/'.$notification['id'].'" target="_blank" class="btn btn-light btn-sm rounded-circle p-1" style="width: 36px; height: 36px;" title="View execution log"><i class="bi bi-file-text"></i></a>';
 
                 $html_data .= <<<HTML
                         <tr>
@@ -1264,6 +1264,8 @@
 
     function render_result_iframe($result)
     {
+        global $conf_base_url;
+
         $html = <<<HTML
             <!doctype html>
             <html lang="en">
@@ -1316,7 +1318,7 @@
                 </head>
                 <body>
                     <div class='results_header'><b>ResultsHub result data</b> | 
-                        <a href="/api/result_log/{$result['id']}" target="_blank">View Log</a></div>
+                        <a href="{$conf_base_url}/api/result_log/{$result['id']}" target="_blank">View Log</a></div>
                     <iframe src="/results/{$result['id']}"></iframe>
                 </body>
             </html>

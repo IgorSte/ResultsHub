@@ -75,6 +75,7 @@ pass rate alerts (queued in DB) ──▶ notifier.py ──▶ email via SMTP
 ├── index.php, board.php, result.php, ...   # Web UI pages
 ├── rest.php                                # REST API (details, charts, run_start, logs, UI actions)
 ├── modules/                                # PHP/JS/CSS UI modules
+│   ├── config_default.php                  # DB connection and other settings - need to be renamed to config.php
 ├── static/                                 # Frontend libraries (Bootstrap, Chart.js, jQuery, ...)
 ├── logs/                                   # Background services and cron logs
 ├── background/
@@ -85,7 +86,7 @@ pass rate alerts (queued in DB) ──▶ notifier.py ──▶ email via SMTP
 │   ├── executors/                          # Working directories for the executors
 │   ├── parsers/                            # Source parsers (allure_testops, allure_local, ...)
 │   ├── notifiers/                          # Notifier implementations (email, ...)
-│   ├── config.py                           # DB connection settings
+│   ├── config_default.py                   # DB connection and other settings - need to be renamed to config.py
 │   ├── credentials.json                    # Credentials for external systems and SMTP
 │   └── pyproject.toml                      # Python dependencies (Poetry)
 ├── boards.sql                              # Schema for the "boards" database
@@ -187,6 +188,11 @@ poetry install
 ```
 
 ### Credentials
+
+Fill in the general configuration files:
+
+* Move the `config_default.php` to the `config.php` and update its values
+* Move the `background/config_default.py` to the `background/config.py` and update its values
 
 Edit `background/credentials.json` and add credentials for each external system
 referenced by the `parsers` table and for each notifier referenced by the
