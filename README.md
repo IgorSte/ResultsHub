@@ -191,7 +191,7 @@ poetry install
 
 Fill in the general configuration files:
 
-* Move the `config_default.php` to the `config.php` and update its values
+* Move the `modules/config_default.php` to the `modules/config.php` and update its values
 * Move the `background/config_default.py` to the `background/config.py` and update its values
 
 Edit `background/credentials.json` and add credentials for each external system

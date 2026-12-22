@@ -3,5 +3,5 @@
 */*/__pycache__/
 results/*
 logs/*.log
-config.php
+modules/config.php
 background/config.py
